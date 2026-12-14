@@ -143,9 +143,15 @@ const panels = steps.map((step, i) => ({ index: i, media: step.media ?? steps[0]
       schedule();
     };
 
+    // User-initiated step change (tab, dot or arrow key); the auto-advance timer calls show() directly.
     const select = (i: number) => {
       show(i);
       schedule();
+      document.dispatchEvent(
+        new CustomEvent('ph:capture', {
+          detail: { event: 'how_it_works_step_selected', props: { step: active + 1, step_title: tabs[active].querySelector('.step__title')?.textContent?.trim() ?? '' } },
+        }),
+      );
     };
 
     tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i)));
