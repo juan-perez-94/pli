@@ -1,36 +1,47 @@
 ---
-// "How a letter works": three steps that auto-advance, with pagination + pause controls.
-// Steps 02 and 03 have no illustration in Figma yet; until they do, the panel keeps the first one.
-import answerApart from '../../assets/figma/answer-apart.gif';
+// "How a letter works": three steps that auto-advance, each with its own illustration
+// (Figma nodes 133:1779, 133:1901, 133:1904). Pagination + pause controls below.
+//
+// Timing: each step stays up for `seconds` — long enough to read it and for its
+// illustration (a GIF) to play through once. The active pill fills up as time passes.
+import step1 from '../../assets/figma/step-1.gif'; // 9.6s loop
+import step2 from '../../assets/figma/step-2.gif'; // 6.9s loop
+import step3 from '../../assets/figma/step-3.gif'; // 7.2s loop
 import pauseIcon from '../../assets/figma/carousel-next.svg';
 import LetterCard from '../ui/LetterCard.astro';
 
 interface Step {
   title: string;
   body: string;
-  media?: { src: string; caption: { plain: string; italic: string } };
+  seconds: number;
+  image: string;
+  /** Caption under the illustration; `italic` follows `plain`, on a new line if `breakLine`. */
+  caption: { plain: string; italic: string; breakLine?: boolean };
 }
 
 const steps: Step[] = [
   {
     title: 'Apart',
     body: "Each of you answers a few questions on your own, in about ten minutes. Nothing is shared until you've both answered.",
-    media: {
-      src: answerApart.src,
-      caption: { plain: 'Your words stay yours ', italic: 'until you’ve both written.' },
-    },
+    seconds: 11,
+    image: step1.src,
+    caption: { plain: 'Your words stay yours ', italic: 'until you’ve both written.' },
   },
   {
     title: 'Together',
     body: 'We bring your answers side by side, beautifully laid out, and you open it together, like a letter.',
+    seconds: 10,
+    image: step2.src,
+    caption: { plain: 'Sealed with care. ', italic: 'Opened only together.' },
   },
   {
     title: 'Face to face',
     body: 'Then you talk about what you found: the things neither of you had said out loud.',
+    seconds: 10,
+    image: step3.src,
+    caption: { plain: 'No right answers. No scores.', italic: 'Just what’s true for you two.', breakLine: true },
   },
 ];
-
-const panels = steps.map((step, i) => ({ index: i, media: step.media ?? steps[0].media! }));
 ---
 
 <section class="how container" aria-labelledby="how-title" data-how>
@@ -51,7 +62,7 @@ const panels = steps.map((step, i) => ({ index: i, media: step.media ?? steps[0]
             aria-controls={`how-panel-${i}`}
             aria-selected={i === 0 ? 'true' : 'false'}
             tabindex={i === 0 ? 0 : -1}
-            data-step={i}
+            data-seconds={step.seconds}
           >
             <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
             <span class="step__title t-heading-m">{step.title}</span>
@@ -64,19 +75,21 @@ const panels = steps.map((step, i) => ({ index: i, media: step.media ?? steps[0]
 
   <div class="how__visual">
     {
-      panels.map(({ index, media }) => (
+      steps.map((step, i) => (
         <LetterCard
           as="figure"
           class="panel"
-          id={`how-panel-${index}`}
+          id={`how-panel-${i}`}
           role="tabpanel"
-          aria-labelledby={`how-tab-${index}`}
-          hidden={index !== 0}
+          aria-labelledby={`how-tab-${i}`}
+          data-active={i === 0 ? 'true' : 'false'}
+          inert={i !== 0}
         >
-          <img src={media.src} width="416" height="416" alt="" loading="lazy" decoding="async" />
+          <img src={step.image} width="416" height="416" alt="" loading="lazy" decoding="async" />
           <figcaption class="t-serif-body">
-            {media.caption.plain}
-            <em>{media.caption.italic}</em>
+            {step.caption.plain}
+            {step.caption.breakLine && <br />}
+            <em>{step.caption.italic}</em>
           </figcaption>
         </LetterCard>
       ))
@@ -92,12 +105,13 @@ const panels = steps.map((step, i) => ({ index: i, media: step.media ?? steps[0]
             type="button"
             aria-label={`Show step ${i + 1}: ${step.title}`}
             aria-current={i === 0 ? 'step' : undefined}
-            data-step={i}
-          />
+          >
+            <span class="dot__fill" />
+          </button>
         ))
       }
     </div>
-    <button class="toggle" type="button" aria-label="Pause" data-toggle>
+    <button class="toggle" type="button" aria-label="Pause" aria-pressed="false" data-toggle>
       <img class="toggle__pause" src={pauseIcon.src} width="48" height="48" alt="" />
       <svg class="toggle__play" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
         <circle cx="24" cy="24" r="24" fill="#F6F6F6"></circle>
@@ -108,18 +122,40 @@ const panels = steps.map((step, i) => ({ index: i, media: step.media ?? steps[0]
 </section>
 
 <script>
-  const INTERVAL = 6000;
-
   document.querySelectorAll<HTMLElement>('[data-how]').forEach((root) => {
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
     const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
     const dots = [...root.querySelectorAll<HTMLButtonElement>('.dot')];
     const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let active = 0;
-    let playing = !reduceMotion;
-    let timer: number | undefined;
+    let paused = false; // the visitor pressed pause
+    let inView = false; // the section is on screen
+    let progress: Animation | undefined; // fill of the active pill; when it finishes we advance
+
+    const capture = (event: string, props: Record<string, unknown>) =>
+      document.dispatchEvent(new CustomEvent('ph:capture', { detail: { event, props } }));
+
+    // Run the clock only while it's wanted and someone can see it.
+    const sync = () => {
+      if (!progress) return;
+      if (!paused && inView && !document.hidden) progress.play();
+      else progress.pause();
+    };
+
+    const startClock = () => {
+      progress?.cancel();
+      const fill = dots[active].querySelector<HTMLElement>('.dot__fill')!;
+      const ms = Number(tabs[active].dataset.seconds) * 1000;
+      progress = fill.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
+        duration: ms,
+        easing: 'linear',
+        fill: 'forwards',
+      });
+      progress.pause();
+      progress.finished.then(() => show(active + 1)).catch(() => {}); // cancel() rejects; that's fine
+      sync();
+    };
 
     const show = (i: number) => {
       active = (i + tabs.length) % tabs.length;
@@ -127,36 +163,41 @@ const panels = steps.map((step, i) => ({ index: i, media: step.media ?? steps[0]
         tab.setAttribute('aria-selected', String(j === active));
         tab.tabIndex = j === active ? 0 : -1;
       });
-      panels.forEach((panel, j) => (panel.hidden = j !== active));
+      panels.forEach((panel, j) => {
+        const on = j === active;
+        panel.dataset.active = String(on);
+        panel.inert = !on;
+        // Restart the GIF so its animation plays from the first frame.
+        const img = panel.querySelector('img');
+        if (on && img) img.src = img.src.split('#')[0] + '#t' + Date.now();
+      });
       dots.forEach((dot, j) => (j === active ? dot.setAttribute('aria-current', 'step') : dot.removeAttribute('aria-current')));
+      startClock();
     };
 
-    const schedule = () => {
-      window.clearInterval(timer);
-      if (playing) timer = window.setInterval(() => show(active + 1), INTERVAL);
+    const setPaused = (value: boolean) => {
+      paused = value;
+      toggle.dataset.paused = String(paused);
+      toggle.setAttribute('aria-label', paused ? 'Play' : 'Pause');
+      toggle.setAttribute('aria-pressed', String(paused));
+      sync();
     };
 
-    const setPlaying = (value: boolean) => {
-      playing = value;
-      toggle.dataset.paused = String(!playing);
-      toggle.setAttribute('aria-label', playing ? 'Pause' : 'Play');
-      schedule();
-    };
-
-    // User-initiated step change (tab, dot or arrow key); the auto-advance timer calls show() directly.
+    // Visitor picked a step (tab, dot or arrow key): show it and give it a full turn.
     const select = (i: number) => {
       show(i);
-      schedule();
-      document.dispatchEvent(
-        new CustomEvent('ph:capture', {
-          detail: { event: 'how_it_works_step_selected', props: { step: active + 1, step_title: tabs[active].querySelector('.step__title')?.textContent?.trim() ?? '' } },
-        }),
-      );
+      capture('how_it_works_step_selected', {
+        step: active + 1,
+        step_title: tabs[active].querySelector('.step__title')?.textContent?.trim() ?? '',
+      });
     };
 
     tabs.forEach((tab, i) => tab.addEventListener('click', () => select(i)));
     dots.forEach((dot, i) => dot.addEventListener('click', () => select(i)));
-    toggle.addEventListener('click', () => setPlaying(!playing));
+    toggle.addEventListener('click', () => {
+      setPaused(!paused);
+      capture(paused ? 'how_it_works_paused' : 'how_it_works_resumed', { step: active + 1 });
+    });
 
     root.querySelector('[role="tablist"]')!.addEventListener('keydown', (event) => {
       const key = (event as KeyboardEvent).key;
@@ -166,13 +207,21 @@ const panels = steps.map((step, i) => ({ index: i, media: step.media ?? steps[0]
       tabs[active].focus();
     });
 
-    // Only run while visible, so people actually see step 01 first.
-    new IntersectionObserver(([entry]) => {
-      window.clearInterval(timer);
-      if (entry.isIntersecting) schedule();
-    }).observe(root);
-
-    setPlaying(playing);
+    // Start the clock when the section is mostly on screen; hold it when scrolled away or the tab is hidden.
+    let started = false;
+    new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView && !started) {
+          started = true;
+          show(0); // begins step 01 (and its GIF) from the start, right when it's first seen
+          return;
+        }
+        sync();
+      },
+      { threshold: 0.4 },
+    ).observe(root);
+    document.addEventListener('visibilitychange', sync);
   });
 </script>
 
@@ -238,22 +287,33 @@ const panels = steps.map((step, i) => ({ index: i, media: step.media ?? steps[0]
     grid-column: 2;
   }
 
+  /* All three cards share one grid cell, so switching never changes the height. */
   .how__visual {
     grid-area: visual;
     align-self: start;
+    display: grid;
     margin-top: 60px;
   }
-  .panel {
+  .how__visual :global(.panel) {
+    grid-area: 1 / 1;
     margin: 0;
-    padding: 22px 30px 54px;
+    /* 536px tall at 476 wide, like Figma: sized by the two-line caption of step 03. */
+    padding: 22px 30px 24px;
+    transition:
+      opacity 400ms var(--ease),
+      visibility 400ms;
   }
-  .panel img {
+  .how__visual :global(.panel[data-active='false']) {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .how__visual img {
     width: 100%;
     height: auto;
     aspect-ratio: 1;
     object-fit: cover;
   }
-  .panel figcaption {
+  .how__visual figcaption {
     margin-top: 14px;
     font-size: var(--text-serif-body);
     line-height: 30px;
@@ -276,6 +336,8 @@ const panels = steps.map((step, i) => ({ index: i, media: step.media ?? steps[0]
     background: var(--color-control);
   }
   .dot {
+    position: relative;
+    overflow: hidden;
     width: 16px;
     height: 16px;
     padding: 0;
@@ -283,14 +345,24 @@ const panels = steps.map((step, i) => ({ index: i, media: step.media ?? steps[0]
     border-radius: var(--radius-pill);
     background: var(--color-ink-subtle);
     cursor: pointer;
-    transition:
-      width var(--duration) var(--ease),
-      background-color var(--duration) var(--ease);
+    transition: width var(--duration) var(--ease);
   }
   .dot[aria-current='step'] {
     width: 80px;
-    background: var(--color-ink);
   }
+  /* Progress: fills the active pill left to right; full = the Figma look. */
+  .dot__fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--color-ink);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .dot:not([aria-current='step']) .dot__fill {
+    visibility: hidden;
+  }
+
   .toggle {
     padding: 0;
     border: 0;
