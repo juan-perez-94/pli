@@ -21,7 +21,20 @@
       api_host: host,
       defaults: '2025-05-24', // pageviews + pageleaves handled automatically
       person_profiles: 'identified_only',
+      // Global error tracking: wraps window.onerror and unhandledrejection to send $exception events.
+      capture_exceptions: {
+        capture_unhandled_errors: true,
+        capture_unhandled_rejections: true,
+        capture_console_errors: false,
+      },
+      // Structured logs: only lines sent explicitly via posthog.logger are exported (no console capture).
+      logs: {
+        serviceName: 'pli-landing',
+        environment: import.meta.env.MODE,
+      },
     });
+
+    posthog.logger.info('landing page loaded', { path: window.location.pathname });
 
     document.addEventListener('click', (event) => {
       const el = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-ph-event]');
@@ -34,6 +47,9 @@
         }
       }
       posthog.capture(el.dataset.phEvent!, props);
+      if (el.dataset.phEvent === 'pilot_cta_clicked') {
+        posthog.logger.info('pilot checkout cta clicked', { location: props.location ?? 'unknown' });
+      }
     });
 
     // Events that aren't plain clicks (e.g. an FAQ opening) are sent from components as:
@@ -42,5 +58,9 @@
       const { event: name, props } = (event as CustomEvent<{ event: string; props?: Record<string, unknown> }>).detail;
       posthog.capture(name, props);
     });
+  } else if (import.meta.env.DEV) {
+    console.error(
+      'PUBLIC_POSTHOG_KEY variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once PUBLIC_POSTHOG_KEY is configured',
+    );
   }
 </script>
