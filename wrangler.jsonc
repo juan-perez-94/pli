@@ -1,0 +1,9 @@
+{
+  // Cloudflare Worker that serves the static Astro build (no server code).
+  // Workers Builds runs `npm run build`, then `npx wrangler deploy` uploads ./dist.
+  "name": "pli",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
