@@ -31,6 +31,9 @@ Marketing/acquisition landing for **pli**, a guided journal of letters for coupl
   - Env vars: `PUBLIC_POSTHOG_KEY`, `PUBLIC_POSTHOG_HOST` (EU cloud). See `.env.example`.
   - Track clicks declaratively: `data-ph-event="event_name"` plus optional `data-ph-*` properties.
   - Event naming: `snake_case`, object_verb (e.g. `pilot_cta_clicked`, `faq_opened`).
+  - Strict consent: PostHog loads only after Accept in `src/components/ConsentBanner.astro` (choice in `src/lib/consent.ts`). Never capture outside that gate.
+  - Section roots carry `data-ph-section="name"` for `section_viewed`. Every event gets `environment` and `site_version` (set in `astro.config.mjs`).
+  - Tracking plan (events, dashboards): https://claude.ai/artifact/Gp3eS795xjFoMwXAq94Vun
 
 ## Commands
 - `npm run dev` — local server at http://localhost:4321

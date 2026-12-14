@@ -1,0 +1,35 @@
+---
+// Small site footer. Not in the Figma frame: it exists so visitors can always read the privacy
+// note and change their cookie choice (required for consent to be valid).
+---
+
+<footer class="footer container t-body t-muted">
+  <span>© {new Date().getFullYear()} pli</span>
+  <a href="/privacy">Privacy &amp; cookies</a>
+  <button type="button" data-consent-open>Cookie settings</button>
+</footer>
+
+<style>
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-line);
+  }
+  .footer a,
+  .footer button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .footer a:hover,
+  .footer button:hover {
+    color: var(--color-ink);
+  }
+</style>

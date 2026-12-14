@@ -1,0 +1,90 @@
+---
+// Privacy & cookies note. DRAFT written from what the site does today: review before launch,
+// and add who to contact about personal data (name + email) where marked below.
+import Layout from '../layouts/Layout.astro';
+import Pli from '../components/ui/Pli.astro';
+---
+
+<Layout title="Privacy & cookies — pli" description="What the pli website tracks, and how to change your choice.">
+  <main class="privacy container">
+    <a class="privacy__back t-body" href="/">← Back to <Pli /></a>
+    <h1 class="t-display-l">Privacy &amp; cookies</h1>
+
+    <div class="privacy__body t-body-l">
+      <p>
+        We're a small team building <Pli />, and we'd like to learn which parts of this page help
+        couples decide. We only measure that if you say yes in the cookie banner.
+      </p>
+
+      <h2 class="t-heading-m">If you accept</h2>
+      <p>
+        We use PostHog, an analytics tool, with its data stored in the European Union. It records
+        the pages and sections you view, the buttons you click, the questions you open, your device
+        type, the website or link that brought you here, and an approximate location worked out
+        from your IP address. It may also record how you move through the page; anything you type
+        is hidden. To recognise a return visit, PostHog stores an anonymous ID in a cookie and in
+        your browser's storage.
+      </p>
+      <p>
+        When you choose to reserve a place, we pass that same anonymous ID to Stripe, so we can
+        tell which visit led to a reservation. We never send PostHog your name, email or payment
+        details.
+      </p>
+
+      <h2 class="t-heading-m">If you decline, or don't choose</h2>
+      <p>
+        Nothing is sent to PostHog and no analytics cookie is set. We keep one small note in your
+        browser that remembers your choice, so we don't ask again on every visit.
+      </p>
+
+      <h2 class="t-heading-m">Payments and onboarding</h2>
+      <p>
+        Payments are handled by Stripe and the onboarding form by Youform. Each has its own privacy
+        policy for the details you give them there.
+      </p>
+
+      <h2 class="t-heading-m">Changing your mind</h2>
+      <p>
+        You can change your choice at any time:
+        <button type="button" class="privacy__settings" data-consent-open>open cookie settings</button>.
+        Declining after accepting stops tracking and removes PostHog's cookie from your browser.
+      </p>
+      <!-- TODO before launch: who to contact about your data (name and email). -->
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .privacy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    max-width: 48rem;
+    padding-block: var(--space-8) var(--space-9);
+  }
+  .privacy__back {
+    color: var(--color-ink-muted);
+    text-decoration: none;
+  }
+  .privacy__back:hover {
+    color: var(--color-ink);
+  }
+  .privacy__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .privacy__body h2 {
+    margin-top: var(--space-5);
+  }
+  .privacy__settings {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+</style>

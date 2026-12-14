@@ -1,5 +1,6 @@
 ---
 import PostHog from '../components/PostHog.astro';
+import ConsentBanner from '../components/ConsentBanner.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -56,5 +57,6 @@ const ogImage = new URL('/og.jpg', Astro.site).href; // absolute URL: crawlers i
   </head>
   <body id="top">
     <slot />
+    <ConsentBanner />
   </body>
 </html>

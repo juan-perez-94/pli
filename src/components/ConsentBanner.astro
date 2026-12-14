@@ -1,0 +1,99 @@
+---
+// Cookie banner. Shown until the visitor chooses; Accept and Decline carry equal weight.
+// Any element with data-consent-open (the footer's "Cookie settings") brings it back.
+---
+
+<div class="consent" role="region" aria-label="Cookie choice" data-consent hidden>
+  <p class="consent__text t-body">
+    We'd like to count visits and see which parts of this page help couples decide. Only if you say
+    yes. <a href="/privacy">How we use it</a>
+  </p>
+  <div class="consent__actions">
+    <button type="button" class="consent__button" data-consent-choice="declined">Decline</button>
+    <button type="button" class="consent__button" data-consent-choice="accepted">Accept</button>
+  </div>
+</div>
+
+<script>
+  import { getConsent, setConsent, type Consent } from '../lib/consent';
+
+  const banner = document.querySelector<HTMLElement>('[data-consent]');
+
+  if (banner) {
+    const show = () => {
+      banner.hidden = false;
+      banner.querySelector<HTMLButtonElement>('[data-consent-choice="accepted"]')?.focus({ preventScroll: true });
+    };
+
+    if (getConsent() === null) banner.hidden = false;
+
+    banner.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLElement>('[data-consent-choice]');
+      if (!button) return;
+      setConsent(button.dataset.consentChoice as Consent);
+      banner.hidden = true;
+    });
+
+    document.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('[data-consent-open]')) {
+        event.preventDefault();
+        show();
+      }
+    });
+  }
+</script>
+
+<style>
+  .consent {
+    position: fixed;
+    inset: auto var(--space-4) var(--space-4) auto;
+    z-index: 20; /* above the reservation bar */
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: min(26rem, calc(100% - 2 * var(--space-4)));
+    padding: var(--space-5);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-l);
+    background: var(--color-paper);
+    box-shadow: 0 8px 24px rgb(27 25 23 / 0.08);
+  }
+  .consent[hidden] {
+    display: none;
+  }
+  .consent__text a {
+    color: inherit;
+    text-underline-offset: 3px;
+  }
+  .consent__actions {
+    display: flex;
+    gap: var(--space-3);
+  }
+  .consent__button {
+    flex: 1;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-s);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: inherit;
+    font-size: var(--text-body);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+    transition: background-color var(--duration) var(--ease);
+  }
+  .consent__button:hover {
+    background: var(--color-control);
+  }
+  .consent__button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 599px) {
+    .consent {
+      inset: auto var(--space-3) var(--space-3);
+      width: auto;
+    }
+  }
+</style>

@@ -1,6 +1,11 @@
 ---
 // PostHog analytics for the landing.
-// Loads only when PUBLIC_POSTHOG_KEY is set, so local dev without a key stays clean.
+// Strict consent: PostHog loads only after the visitor accepts in the cookie banner
+// (components/ConsentBanner.astro). No choice or a decline = nothing is sent.
+// It also needs PUBLIC_POSTHOG_KEY, so local dev without a key stays clean.
+//
+// Every event carries `environment` (development / preview / production) and
+// `site_version` (short git commit), set at build time in astro.config.mjs.
 //
 // Custom events: add data-ph-event="event_name" to any link or button and it is
 // captured on click. Extra properties go in data-ph-* attributes, e.g.
@@ -8,35 +13,114 @@
 // sends { location: "hero" }.
 //
 // For non-click events, dispatch a `ph:capture` CustomEvent on document (see below).
+//
+// Sections: a root element with data-ph-section="name" sends section_viewed { section }
+// once per page view, when half of it (or half the screen) is showing.
 ---
 
 <script>
   import posthog from 'posthog-js';
+  import { getConsent, onConsentChange } from '../lib/consent';
 
   const key = import.meta.env.PUBLIC_POSTHOG_KEY;
   const host = import.meta.env.PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com';
+  const CHECKOUT_PREFIX = 'https://buy.stripe.com/';
+
+  let started = false;
+  let sectionObserver: IntersectionObserver | undefined;
+
+  // Pass the PostHog ID to Stripe so a payment can be matched to the visit.
+  const tagCheckoutLinks =(id: string | null) => {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(`a[href^="${CHECKOUT_PREFIX}"]`)) {
+      const url = new URL(link.href);
+      if (id) url.searchParams.set('client_reference_id', id);
+      else url.searchParams.delete('client_reference_id');
+      link.href = url.href;
+    }
+  };
+
+  const watchSections = () => {
+    const seen = new Set<string>();
+    sectionObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const section = (entry.target as HTMLElement).dataset.phSection!;
+          // Tall sections can never be half visible on a phone, so half the screen also counts.
+          // 1px slack: the observer reports at a threshold with sub-pixel rounding.
+          const enough = Math.min(entry.boundingClientRect.height, window.innerHeight) / 2 - 1;
+          if (seen.has(section) || !entry.isIntersecting || entry.intersectionRect.height < enough) continue;
+          seen.add(section);
+          posthog.capture('section_viewed', { section });
+        }
+      },
+      // Fine steps, so a tall section is re-checked as it fills the screen.
+      { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
+    );
+    for (const el of document.querySelectorAll('[data-ph-section]')) sectionObserver.observe(el);
+  };
+
+  const start = () => {
+    if (started) {
+      // Accepted again after a decline on this page.
+      posthog.set_config({ disable_persistence: false });
+      posthog.opt_in_capturing(); // session replay resumes on the next page load
+    } else {
+      started = true;
+      posthog.init(key!, {
+        api_host: host,
+        defaults: '2025-05-24', // pageviews + pageleaves handled automatically
+        person_profiles: 'identified_only',
+        // Global error tracking: wraps window.onerror and unhandledrejection to send $exception events.
+        capture_exceptions: {
+          capture_unhandled_errors: true,
+          capture_unhandled_rejections: true,
+          capture_console_errors: false,
+        },
+        // Structured logs: only lines sent explicitly via posthog.logger are exported (no console capture).
+        logs: {
+          serviceName: 'pli-landing',
+          environment: import.meta.env.PUBLIC_SITE_ENV,
+        },
+      });
+      // A decline on an earlier visit leaves PostHog's opt-out flag behind; accepting now lifts it.
+      if (posthog.has_opted_out_capturing()) posthog.opt_in_capturing();
+      posthog.register({ environment: import.meta.env.PUBLIC_SITE_ENV, site_version: import.meta.env.PUBLIC_SITE_VERSION });
+      posthog.logger.info('landing page loaded', { path: window.location.pathname });
+    }
+    tagCheckoutLinks(posthog.get_distinct_id());
+    watchSections();
+  };
+
+  const stop = () => {
+    if (!started) return;
+    sectionObserver?.disconnect();
+    tagCheckoutLinks(null);
+    posthog.stopSessionRecording();
+    posthog.opt_out_capturing();
+    posthog.set_config({ disable_persistence: true }); // so PostHog can't write its cookie back
+    // Clear PostHog's cookie and storage (its own opt-out flag, __ph_opt_in_out_*, stays: it records the choice).
+    for (const name of document.cookie.split(';').map((c) => c.split('=')[0].trim())) {
+      if (name.startsWith('ph_')) document.cookie = `${name}=; Max-Age=0; path=/`;
+    }
+    for (const name of Object.keys(localStorage)) {
+      if (name.startsWith('ph_')) localStorage.removeItem(name);
+    }
+  };
 
   if (key) {
-    posthog.init(key, {
-      api_host: host,
-      defaults: '2025-05-24', // pageviews + pageleaves handled automatically
-      person_profiles: 'identified_only',
-      // Global error tracking: wraps window.onerror and unhandledrejection to send $exception events.
-      capture_exceptions: {
-        capture_unhandled_errors: true,
-        capture_unhandled_rejections: true,
-        capture_console_errors: false,
-      },
-      // Structured logs: only lines sent explicitly via posthog.logger are exported (no console capture).
-      logs: {
-        serviceName: 'pli-landing',
-        environment: import.meta.env.MODE,
-      },
+    if (getConsent() === 'accepted') start();
+
+    onConsentChange((value) => {
+      if (value === 'accepted') {
+        start();
+        posthog.capture('cookie_consent_set');
+      } else {
+        stop();
+      }
     });
 
-    posthog.logger.info('landing page loaded', { path: window.location.pathname });
-
     document.addEventListener('click', (event) => {
+      if (!started || posthog.has_opted_out_capturing()) return;
       const el = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-ph-event]');
       if (!el) return;
       const props: Record<string, string> = {};
@@ -55,6 +139,7 @@
     // Events that aren't plain clicks (e.g. an FAQ opening) are sent from components as:
     //   document.dispatchEvent(new CustomEvent('ph:capture', { detail: { event, props } }))
     document.addEventListener('ph:capture', (event) => {
+      if (!started || posthog.has_opted_out_capturing()) return;
       const { event: name, props } = (event as CustomEvent<{ event: string; props?: Record<string, unknown> }>).detail;
       posthog.capture(name, props);
     });

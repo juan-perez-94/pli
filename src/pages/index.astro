@@ -9,6 +9,7 @@ import Reassurance from '../components/sections/Reassurance.astro';
 import ReserveBand from '../components/sections/ReserveBand.astro';
 import Faq from '../components/sections/Faq.astro';
 import ReservationBar from '../components/sections/ReservationBar.astro';
+import Footer from '../components/sections/Footer.astro';
 ---
 
 <Layout>
@@ -21,6 +22,7 @@ import ReservationBar from '../components/sections/ReservationBar.astro';
     <Reassurance />
     <ReserveBand />
     <Faq />
+    <Footer />
   </main>
   <ReservationBar />
 </Layout>
@@ -46,6 +48,9 @@ import ReservationBar from '../components/sections/ReservationBar.astro';
   }
   .page > :global(:has(.band)) {
     margin-top: var(--section-gap-s);
+  }
+  .page > :global(.footer) {
+    margin-top: var(--space-9);
   }
   .page > :global(.faq) {
     margin-top: clamp(6rem, 15.6vw, 225px);
