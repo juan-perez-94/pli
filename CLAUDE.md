@@ -22,6 +22,7 @@ Marketing/acquisition landing for **pli**, a guided journal of letters for coupl
 - `src/components/ui/` — primitives (Button, Chip, MetaList, LetterCard, Logo, Pli wordmark).
 - `src/components/sections/` — one file per landing section, composed in `src/pages/index.astro`.
 - Pilot facts (price, seats, dates, checkout URL) live in `src/config.ts`.
+- Brand masters: `src/assets/brand/pli-icon.png` (app icon, 512px, accent red with two overlapping ovals) and `pli-logo.png` (icon + "pli" wordmark). Favicons in `public/` (favicon.ico 16/32/48, icon-192/512, apple-touch-icon 180 on solid red) are generated from the icon.
 - When passing `class` to a child component, the child must spread `...rest` onto its root, or scoped styles won't reach it.
 
 ## Stack
