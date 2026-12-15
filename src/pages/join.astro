@@ -3,8 +3,8 @@
 //   https://lovepli.com/join?couple=<couple_id>
 // couple_id is the payer's Stripe checkout session ID; it is a hidden field in the payer's Youform
 // answers, so it can be copied from there into the partner's email.
-// The button opens the same Youform onboarding with couple_id, role=partner and, only if they
-// accepted cookies, ph_id. No Figma frame: built from /welcome's pieces. Kept out of search results.
+// The button opens the same Youform onboarding with couple_id, role=partner and ph_id (their
+// PostHog ID if they accepted cookies, otherwise couple_<couple_id>_partner). No Figma frame: built from /welcome's pieces. Kept out of search results.
 import Layout from '../layouts/Layout.astro';
 import Footer from '../components/sections/Footer.astro';
 import Button from '../components/ui/Button.astro';
@@ -66,6 +66,11 @@ import { LETTER_DATES, ONBOARDING_URL, PILOT } from '../config';
       const url = new URL(button.href);
       url.searchParams.set('couple_id', coupleId);
       url.searchParams.set('role', 'partner');
+      url.searchParams.set('environment', import.meta.env.PUBLIC_SITE_ENV); // lets the Youform webhook event be filtered like the site's
+      // Same as /welcome: an ID for this partner until they accept cookies.
+      const fallback = `couple_${coupleId}_partner`;
+      button.dataset.phIdFallback = fallback;
+      if (!url.searchParams.has('ph_id')) url.searchParams.set('ph_id', fallback);
       button.href = url.href;
       button.dataset.phCoupleId = coupleId; // onboarding_started { role, couple_id }
 

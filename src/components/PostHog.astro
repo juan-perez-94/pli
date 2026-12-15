@@ -18,7 +18,8 @@
 // Add `once: "<key>"` to send it at most once per browser (e.g. once per Stripe checkout).
 //
 // Links to other services that should carry the visitor's PostHog ID (Youform) get
-// data-ph-id-param="param_name"; the ID is added only after consent and removed on decline.
+// data-ph-id-param="param_name"; the ID is added only after consent. Without consent the param
+// holds data-ph-id-fallback if the page set one (e.g. couple_<id>_payer), otherwise it's removed.
 //
 // Sections: a root element with data-ph-section="name" sends section_viewed { section }
 // once per page view, when half of it (or half the screen) is showing.
@@ -63,7 +64,9 @@
   const tagIdLinks = (id: string | null) => {
     for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-ph-id-param]')) {
       const url = new URL(link.href);
+      const fallback = link.dataset.phIdFallback;
       if (id) url.searchParams.set(link.dataset.phIdParam!, id);
+      else if (fallback) url.searchParams.set(link.dataset.phIdParam!, fallback);
       else url.searchParams.delete(link.dataset.phIdParam!);
       link.href = url.href;
     }

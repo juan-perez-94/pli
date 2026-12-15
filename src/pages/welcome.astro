@@ -6,7 +6,7 @@
 //
 // Tracking: on arrival from Stripe (?session_id=…) it sends pilot_payment_completed once per checkout.
 // The Youform link gets hidden fields couple_id (the Stripe session ID) and role=payer here, and
-// ph_id (the visitor's PostHog ID) only if they accepted cookies. The partner gets their own link:
+// ph_id: the visitor's PostHog ID if they accepted cookies, otherwise couple_<couple_id>_payer. The partner gets their own link:
 //   https://lovepli.com/join?couple=<couple_id>   (see src/pages/join.astro)
 //
 // Stripe setup: Payment link → After payment → "Don't show confirmation page" → redirect to
@@ -111,6 +111,12 @@ if (missingOnboarding) console.warn('[welcome] ONBOARDING_URL is empty in src/co
     const url = new URL(button.href);
     url.searchParams.set('couple_id', coupleId);
     url.searchParams.set('role', 'payer');
+    url.searchParams.set('environment', import.meta.env.PUBLIC_SITE_ENV); // lets the Youform webhook event be filtered like the site's
+    // ph_id is never empty: an ID for the couple until the payer accepts cookies (then PostHog's own),
+    // so the Youform webhook always has someone to record onboarding_completed for.
+    const fallback = `couple_${coupleId}_payer`;
+    button.dataset.phIdFallback = fallback;
+    if (!url.searchParams.has('ph_id')) url.searchParams.set('ph_id', fallback);
     button.href = url.href;
     button.dataset.phCoupleId = coupleId; // onboarding_started { role, couple_id }
   }
