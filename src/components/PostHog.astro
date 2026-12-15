@@ -10,7 +10,7 @@
 // Custom events: add data-ph-event="event_name" to any link or button and it is
 // captured on click. Extra properties go in data-ph-* attributes, e.g.
 //   <a href="..." data-ph-event="cta_clicked" data-ph-location="hero">Join the pilot</a>
-// sends { location: "hero" }.
+// sends { location: "hero" }. Names with dashes become snake_case: data-ph-couple-id → couple_id.
 //
 // For non-click events, dispatch a `ph:capture` CustomEvent on document (see below).
 // Add `queue: true` for an event that must not be lost when consent comes later on the same page
@@ -163,8 +163,9 @@
       const props: Record<string, string> = {};
       for (const [name, value] of Object.entries(el.dataset)) {
         if (name.startsWith('ph') && name !== 'phEvent' && value !== undefined) {
-          const prop = name.slice(2);
-          props[prop.charAt(0).toLowerCase() + prop.slice(1)] = value;
+          // phCoupleId → couple_id: properties are snake_case, like in every other event.
+          const prop = name.slice(2).replace(/[A-Z]/g, (letter, i) => (i ? '_' : '') + letter.toLowerCase());
+          props[prop] = value;
         }
       }
       // Links that leave the site (Stripe, Youform) unload the page at once: send the event now,
