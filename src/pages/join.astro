@@ -1,8 +1,8 @@
 ---
-// Partner's page: the link we email to the partner of a couple who paid.
+// Partner's page: the link the payer gets in their welcome email and shares with their partner.
 //   https://lovepli.com/join?couple=<couple_id>
-// couple_id is the payer's Stripe checkout session ID; it is a hidden field in the payer's Youform
-// answers, so it can be copied from there into the partner's email.
+// couple_id is the payer's Stripe checkout session ID. Youform's webhook sends it to the pilot sheet,
+// whose script adds it to the link in the payer's email.
 // The button opens the same Youform onboarding with couple_id, role=partner and ph_id (their
 // PostHog ID if they accepted cookies, otherwise couple_<couple_id>_partner). No Figma frame: built from /welcome's pieces. Kept out of search results.
 import Layout from '../layouts/Layout.astro';
@@ -48,7 +48,7 @@ import { LETTER_DATES, ONBOARDING_URL, PILOT } from '../config';
         Start with a few questions
       </Button>
       <p class="next__missing t-body" data-join-missing hidden>
-        This link is missing its code. Please use the link from the email we sent you.
+        This link is missing its code. Please use the full link your partner sent you.
       </p>
     </LetterCard>
 

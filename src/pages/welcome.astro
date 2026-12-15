@@ -6,7 +6,7 @@
 //
 // Tracking: on arrival from Stripe (?session_id=…) it sends pilot_payment_completed once per checkout.
 // The Youform link gets hidden fields couple_id (the Stripe session ID) and role=payer here, and
-// ph_id: the visitor's PostHog ID if they accepted cookies, otherwise couple_<couple_id>_payer. The partner gets their own link:
+// ph_id: the visitor's PostHog ID if they accepted cookies, otherwise couple_<couple_id>_payer. The payer gets the partner's link by email, to share:
 //   https://lovepli.com/join?couple=<couple_id>   (see src/pages/join.astro)
 //
 // Stripe setup: Payment link → After payment → "Don't show confirmation page" → redirect to
@@ -48,7 +48,7 @@ if (missingOnboarding) console.warn('[welcome] ONBOARDING_URL is empty in src/co
       <p class="next__label t-label">Next step</p>
       <h2 class="t-heading-l">Tell us about the two of you</h2>
       <p class="t-body-l">
-        A few short questions so we can set up your letters and invite your partner. <Pli /> only
+        A few short questions so we can set up your letters and your partner's invite link. <Pli /> only
         works with two, so your first letter waits until you're both in.
       </p>
       <Button
@@ -74,7 +74,7 @@ if (missingOnboarding) console.warn('[welcome] ONBOARDING_URL is empty in src/co
       <ol class="steps__list t-body-l">
         <li>
           <span class="steps__when t-label">Today</span>
-          <p><strong>Your partner joins.</strong> We'll send them their own link; it takes them a couple of minutes.</p>
+          <p><strong>Your partner joins.</strong> We'll email you a link to share with them; it takes them a couple of minutes.</p>
         </li>
         <li>
           <span class="steps__when t-label">{LETTER_DATES[0]}</span>
