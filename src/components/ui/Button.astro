@@ -1,22 +1,24 @@
 ---
 // Primary CTA. Renders a link (CTAs go to the Stripe payment link).
-// Pass `location` to tag the click in PostHog as pilot_cta_clicked { location }.
+// Pass `location` to tag the click in PostHog as pilot_cta_clicked { location }
+// (or another event name via `event`, for buttons that aren't the checkout).
 import type { HTMLAttributes } from 'astro/types';
 import { CHECKOUT_URL } from '../../config';
 
 interface Props extends HTMLAttributes<'a'> {
   location: string;
+  event?: string;
   size?: 'm' | 's';
   block?: boolean;
 }
 
-const { location, size = 'm', block = false, href = CHECKOUT_URL, class: className, ...rest } = Astro.props;
+const { location, event = 'pilot_cta_clicked', size = 'm', block = false, href = CHECKOUT_URL, class: className, ...rest } = Astro.props;
 ---
 
 <a
   class:list={['button', `button--${size}`, { 'button--block': block }, className]}
   href={href}
-  data-ph-event="pilot_cta_clicked"
+  data-ph-event={event}
   data-ph-location={location}
   {...rest}
 >

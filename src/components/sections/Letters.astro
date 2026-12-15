@@ -1,22 +1,23 @@
 ---
+import { LETTER_DATES } from '../../config';
 import LetterCard from '../ui/LetterCard.astro';
 
 const letters = [
   {
     number: '001',
-    date: '20 January',
+    date: LETTER_DATES[0],
     question: 'Saving, spending, and what "enough" means to each of you.',
     theme: 'Through Your Eyes',
   },
   {
     number: '002',
-    date: '29 January',
+    date: LETTER_DATES[1],
     question: "What comes first when everything can't.",
     theme: 'When Life Gets Busy',
   },
   {
     number: '003',
-    date: '7 February',
+    date: LETTER_DATES[2],
     question: 'Ten years from now, where do you wake up?',
     theme: 'The Life We Want',
   },

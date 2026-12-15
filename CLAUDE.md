@@ -21,7 +21,8 @@ Marketing/acquisition landing for **pli**, a guided journal of letters for coupl
 - Type roles are utility classes (`.t-display-xl` … `.t-label`); use them or the tokens, never raw px for color/type.
 - `src/components/ui/` — primitives (Button, Chip, MetaList, LetterCard, Logo, Pli wordmark).
 - `src/components/sections/` — one file per landing section, composed in `src/pages/index.astro`.
-- Pilot facts (price, seats, dates, checkout URL) live in `src/config.ts`.
+- Pilot facts (price, seats, letter dates, checkout + onboarding URLs) live in `src/config.ts`.
+- `/welcome` (`src/pages/welcome.astro`) is the post-payment page Stripe redirects to (`?session_id={CHECKOUT_SESSION_ID}`); its button opens the Youform onboarding (`ONBOARDING_URL`). It's `noindex`.
 - Brand masters: `src/assets/brand/pli-icon.png` (app icon, 512px, accent red with two overlapping ovals) and `pli-logo.png` (icon + "pli" wordmark). Favicons in `public/` (favicon.ico 16/32/48, icon-192/512, apple-touch-icon 180 on solid red) are generated from the icon.
 - When passing `class` to a child component, the child must spread `...rest` onto its root, or scoped styles won't reach it.
 

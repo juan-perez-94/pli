@@ -1,0 +1,253 @@
+---
+// Welcome / thank-you page: where Stripe sends a couple after paying.
+// Flow: landing → Stripe payment link → here → Youform onboarding.
+// No Figma frame: built from the landing's components and the welcome email's wording
+// (Figma page "Email"). Kept out of search results; it only makes sense after a payment.
+//
+// Stripe setup: Payment link → After payment → "Don't show confirmation page" → redirect to
+//   https://lovepli.com/welcome?session_id={CHECKOUT_SESSION_ID}   (live link)
+//   http://localhost:4321/welcome?session_id={CHECKOUT_SESSION_ID} (test link, for local testing)
+import Layout from '../layouts/Layout.astro';
+import Footer from '../components/sections/Footer.astro';
+import Button from '../components/ui/Button.astro';
+import Chip from '../components/ui/Chip.astro';
+import LetterCard from '../components/ui/LetterCard.astro';
+import Logo from '../components/ui/Logo.astro';
+import Pli from '../components/ui/Pli.astro';
+import { LETTER_DATES, ONBOARDING_URL, PILOT } from '../config';
+
+const missingOnboarding = !ONBOARDING_URL;
+if (missingOnboarding) console.warn('[welcome] ONBOARDING_URL is empty in src/config.ts — the button has nowhere to go.');
+---
+
+<Layout
+  title="You're in — pli"
+  description="Your place in the first edition of pli is reserved."
+  noindex
+>
+  <main class="welcome container" data-ph-section="welcome">
+    <a class="welcome__logo" href="/" aria-label="pli home"><Logo width={96} /></a>
+
+    <div class="welcome__intro">
+      <div class="welcome__chips">
+        <Chip tone="ink">{PILOT.edition}</Chip>
+        <Chip>{PILOT.season}</Chip>
+      </div>
+      <h1 class="t-display-xl">Thank you. <em>You're in.</em></h1>
+      <p class="t-lede">
+        Your place in the first edition of <Pli /> is reserved. <em>We're really glad you're here.</em>
+      </p>
+    </div>
+
+    <LetterCard as="div" class="next">
+      <p class="next__label t-label">Next step</p>
+      <h2 class="t-heading-l">Tell us about the two of you</h2>
+      <p class="t-body-l">
+        A few short questions so we can set up your letters and invite your partner. <Pli /> only
+        works with two, so your first letter waits until you're both in.
+      </p>
+      <Button
+        href={missingOnboarding ? '#onboarding-link-missing' : ONBOARDING_URL}
+        event="onboarding_started"
+        location="welcome"
+        class="next__button"
+        data-onboarding
+      >
+        Start with a few questions
+      </Button>
+      {
+        import.meta.env.DEV && missingOnboarding && (
+          <p class="next__dev t-body">Dev only: paste the Youform link into ONBOARDING_URL in src/config.ts.</p>
+        )
+      }
+    </LetterCard>
+
+    <section class="steps" aria-labelledby="steps-title">
+      <h2 id="steps-title" class="t-heading-m">What happens <em>next</em></h2>
+      <ol class="steps__list t-body-l">
+        <li>
+          <span class="steps__when t-label">Today</span>
+          <p><strong>Your partner joins.</strong> We'll send them their own link; it takes them a couple of minutes.</p>
+        </li>
+        <li>
+          <span class="steps__when t-label">{LETTER_DATES[0]}</span>
+          <p><strong>Letter 001 arrives by email.</strong> You each write alone, about ten minutes, and seal it.</p>
+        </li>
+        <li>
+          <span class="steps__when t-label">Once you've both sealed</span>
+          <p><strong>You open it together.</strong> Nobody reads it before then, not even your partner.</p>
+        </li>
+        <li>
+          <span class="steps__when t-label">{LETTER_DATES[1]} · {LETTER_DATES[2]}</span>
+          <p><strong>Two more letters follow.</strong> <em class="t-accent">The last one opens on Valentine's Day.</em></p>
+        </li>
+      </ol>
+    </section>
+
+    <p class="welcome__note t-body t-muted">
+      Your receipt is on its way from Stripe. Full refund available until your first letter is opened.
+    </p>
+
+    <p class="welcome__sign t-serif-body"><em>Sealed with care,</em><br />Laura from <Pli /></p>
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  // One event per arrival from Stripe. PostHog only sends it if the visitor accepted cookies.
+  const sessionId = new URLSearchParams(location.search).get('session_id');
+  document.dispatchEvent(
+    new CustomEvent('ph:capture', {
+      detail: { event: 'welcome_viewed', props: { from_checkout: Boolean(sessionId), stripe_session_id: sessionId } },
+    }),
+  );
+</script>
+
+<style>
+  .welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: calc(760px + 2 * var(--gutter));
+    padding-top: clamp(var(--space-6), 5vw, var(--space-8));
+    padding-bottom: var(--space-9);
+    text-align: center;
+  }
+  .welcome__logo {
+    display: inline-flex;
+  }
+
+  .welcome__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: clamp(var(--space-8), 8vw, var(--space-9));
+  }
+  .welcome__chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+  .welcome__intro h1 {
+    line-height: 1.15;
+  }
+  /* Keep "You're in." together, and balance the short headings so no word is left alone. */
+  .welcome__intro h1 em {
+    white-space: nowrap;
+  }
+  .welcome h1,
+  .welcome h2,
+  .welcome .t-lede {
+    text-wrap: balance;
+  }
+
+  /* ---- Next step card ----------------------------------------------------- */
+  .welcome :global(.next) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    width: 100%;
+    margin-top: var(--space-8);
+    padding: clamp(var(--space-6), 4vw, var(--space-8));
+  }
+  .next__label {
+    color: var(--color-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .welcome :global(.next .t-body-l) {
+    max-width: 34em;
+  }
+  .welcome :global(.next__button) {
+    margin-top: var(--space-3);
+  }
+  .next__dev {
+    padding: var(--space-2) var(--space-3);
+    border: 1px dashed var(--color-accent);
+    border-radius: var(--radius-s);
+    color: var(--color-accent);
+  }
+
+  /* ---- What happens next -------------------------------------------------- */
+  .steps {
+    width: 100%;
+    margin-top: var(--space-9);
+    text-align: left;
+  }
+  .steps h2 {
+    text-align: center;
+  }
+  .steps__list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    margin-top: var(--space-7);
+    padding: 0;
+    list-style: none;
+  }
+  /* A thin line joining the dots, like a thread through the weeks. */
+  .steps__list::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 5px;
+    width: 1px;
+    background: var(--color-line);
+  }
+  .steps__list li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-left: var(--space-7);
+  }
+  .steps__list li::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 0;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--color-paper);
+    box-shadow: inset 0 0 0 1.5px var(--color-accent);
+  }
+  .steps__list li:first-child::before {
+    background: var(--color-accent);
+  }
+  .steps__when {
+    color: var(--color-accent);
+  }
+  .steps__list strong {
+    font-weight: var(--weight-medium);
+  }
+
+  .welcome__note {
+    margin-top: var(--space-8);
+    max-width: 30em;
+  }
+  .welcome__sign {
+    margin-top: var(--space-6);
+  }
+  .welcome__sign :global(.pli) {
+    font-size: 1em;
+  }
+
+  /* Phones: tighter top so the button shows without scrolling. */
+  @media (max-width: 719px) {
+    .welcome__intro {
+      margin-top: var(--space-7);
+    }
+    .welcome :global(.next) {
+      margin-top: var(--space-7);
+    }
+    .welcome__intro h1 {
+      font-size: clamp(2.5rem, 11vw, 3rem);
+    }
+  }
+</style>

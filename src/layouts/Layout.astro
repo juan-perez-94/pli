@@ -6,11 +6,14 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  /** Keep the page out of search results (e.g. the post-payment welcome page). */
+  noindex?: boolean;
 }
 
 const {
   title = 'pli — letters for the two of you',
   description = 'A guided journal of letters for couples getting married. Write separately, open together.',
+  noindex = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -23,6 +26,7 @@ const ogImage = new URL('/og.jpg', Astro.site).href; // absolute URL: crawlers i
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
