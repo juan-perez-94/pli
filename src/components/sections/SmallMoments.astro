@@ -244,6 +244,8 @@ import Pli from '../ui/Pli.astro';
     width: 12px;
     height: 12px;
     border-radius: 50%;
+    /* Closed item: an outline circle, so it reads as "open me". Hover turns it red. */
+    box-shadow: inset 0 0 0 1.5px var(--color-ink-muted);
     transition:
       background-color var(--duration) var(--ease),
       box-shadow var(--duration) var(--ease);

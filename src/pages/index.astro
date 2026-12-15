@@ -32,7 +32,9 @@ import Footer from '../components/sections/Footer.astro';
   .page {
     display: flex;
     flex-direction: column;
-    padding-bottom: calc(var(--section-gap-s) + 114px); /* room for the reservation bar */
+    /* Room for the sticky reservation bar, plus a little air under the footer. */
+    --bar-room: 114px;
+    padding-bottom: calc(var(--bar-room) + clamp(var(--space-6), 4.4vw, var(--space-8)));
   }
   .page > :global(* + *) {
     margin-top: var(--section-gap);
@@ -54,5 +56,33 @@ import Footer from '../components/sections/Footer.astro';
   }
   .page > :global(.faq) {
     margin-top: clamp(6rem, 15.6vw, 225px);
+  }
+
+  /* Phones: some neighbouring sections have no surface of their own (a serif headline over text),
+     so they ran together. A small rule with a red dot (the same dot as the meta lists) marks the
+     break: after "A wedding takes months…" and after "Your story, kept". Desktop spacing already
+     separates them. */
+  @media (max-width: 719px) {
+    .page {
+      --bar-room: 76px; /* the bar is ~75px tall on phones */
+    }
+    .page > :global(:is(.letters, .reassure)) {
+      margin-top: var(--space-8);
+    }
+    .page > :global(:is(.letters, .reassure))::before {
+      content: '';
+      display: block;
+      grid-column: 1 / -1; /* .reassure is a grid: span the whole row */
+      width: 72px;
+      height: 7px;
+      margin: 0 auto var(--space-8);
+      background:
+        radial-gradient(circle, var(--color-accent) 0 3px, transparent 3.5px) center / 7px 7px no-repeat,
+        linear-gradient(var(--color-line), var(--color-line)) center / 100% 1px no-repeat;
+    }
+    /* .reassure's own row gap (64px on phones) already adds the space under it */
+    .page > :global(.reassure)::before {
+      margin-bottom: 0;
+    }
   }
 </style>
