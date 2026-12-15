@@ -102,6 +102,7 @@ if (missingOnboarding) console.warn('[welcome] ONBOARDING_URL is empty in src/co
 
 <script>
   import { ONBOARDING_URL } from '../config';
+  import { getEnvironment } from '../lib/environment';
 
   // The Stripe checkout session ID identifies the couple from here on (couple_id).
   const coupleId = new URLSearchParams(location.search).get('session_id');
@@ -111,7 +112,7 @@ if (missingOnboarding) console.warn('[welcome] ONBOARDING_URL is empty in src/co
     const url = new URL(button.href);
     url.searchParams.set('couple_id', coupleId);
     url.searchParams.set('role', 'payer');
-    url.searchParams.set('environment', import.meta.env.PUBLIC_SITE_ENV); // lets the Youform webhook event be filtered like the site's
+    url.searchParams.set('environment', getEnvironment()); // lets the Youform webhook event be filtered like the site's
     // ph_id is never empty: an ID for the couple until the payer accepts cookies (then PostHog's own),
     // so the Youform webhook always has someone to record onboarding_completed for.
     const fallback = `couple_${coupleId}_payer`;

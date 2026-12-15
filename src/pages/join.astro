@@ -58,6 +58,8 @@ import { LETTER_DATES, ONBOARDING_URL, PILOT } from '../config';
 </Layout>
 
 <script>
+  import { getEnvironment } from '../lib/environment';
+
   const coupleId = new URLSearchParams(location.search).get('couple');
   const button = document.querySelector<HTMLAnchorElement>('[data-join]');
 
@@ -66,7 +68,7 @@ import { LETTER_DATES, ONBOARDING_URL, PILOT } from '../config';
       const url = new URL(button.href);
       url.searchParams.set('couple_id', coupleId);
       url.searchParams.set('role', 'partner');
-      url.searchParams.set('environment', import.meta.env.PUBLIC_SITE_ENV); // lets the Youform webhook event be filtered like the site's
+      url.searchParams.set('environment', getEnvironment()); // lets the Youform webhook event be filtered like the site's
       // Same as /welcome: an ID for this partner until they accept cookies.
       const fallback = `couple_${coupleId}_partner`;
       button.dataset.phIdFallback = fallback;
