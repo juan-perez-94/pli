@@ -4,6 +4,11 @@
 // No Figma frame: built from the landing's components and the welcome email's wording
 // (Figma page "Email"). Kept out of search results; it only makes sense after a payment.
 //
+// Tracking: on arrival from Stripe (?session_id=…) it sends pilot_payment_completed once per checkout.
+// The Youform link gets hidden fields couple_id (the Stripe session ID) and role=payer here, and
+// ph_id (the visitor's PostHog ID) only if they accepted cookies. The partner gets their own link:
+//   https://lovepli.com/join?couple=<couple_id>   (see src/pages/join.astro)
+//
 // Stripe setup: Payment link → After payment → "Don't show confirmation page" → redirect to
 //   https://lovepli.com/welcome?session_id={CHECKOUT_SESSION_ID}   (live link)
 //   http://localhost:4321/welcome?session_id={CHECKOUT_SESSION_ID} (test link, for local testing)
@@ -52,6 +57,8 @@ if (missingOnboarding) console.warn('[welcome] ONBOARDING_URL is empty in src/co
         location="welcome"
         class="next__button"
         data-onboarding
+        data-ph-id-param="ph_id"
+        data-ph-role="payer"
       >
         Start with a few questions
       </Button>
@@ -94,13 +101,34 @@ if (missingOnboarding) console.warn('[welcome] ONBOARDING_URL is empty in src/co
 </Layout>
 
 <script>
-  // One event per arrival from Stripe. PostHog only sends it if the visitor accepted cookies.
-  const sessionId = new URLSearchParams(location.search).get('session_id');
-  document.dispatchEvent(
-    new CustomEvent('ph:capture', {
-      detail: { event: 'welcome_viewed', props: { from_checkout: Boolean(sessionId), stripe_session_id: sessionId } },
-    }),
-  );
+  import { ONBOARDING_URL } from '../config';
+
+  // The Stripe checkout session ID identifies the couple from here on (couple_id).
+  const coupleId = new URLSearchParams(location.search).get('session_id');
+  const button = document.querySelector<HTMLAnchorElement>('[data-onboarding]');
+
+  if (coupleId && button && ONBOARDING_URL) {
+    const url = new URL(button.href);
+    url.searchParams.set('couple_id', coupleId);
+    url.searchParams.set('role', 'payer');
+    button.href = url.href;
+    button.dataset.phCoupleId = coupleId; // onboarding_started { role, couple_id }
+  }
+
+  if (coupleId) {
+    // Once per checkout; queued so it still counts if the payer accepts cookies on this page.
+    // PostHog sends nothing unless they accept.
+    document.dispatchEvent(
+      new CustomEvent('ph:capture', {
+        detail: {
+          event: 'pilot_payment_completed',
+          props: { couple_id: coupleId },
+          queue: true,
+          once: `payment_${coupleId}`,
+        },
+      }),
+    );
+  }
 </script>
 
 <style>

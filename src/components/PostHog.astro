@@ -13,6 +13,12 @@
 // sends { location: "hero" }.
 //
 // For non-click events, dispatch a `ph:capture` CustomEvent on document (see below).
+// Add `queue: true` for an event that must not be lost when consent comes later on the same page
+// (e.g. pilot_payment_completed): it waits in memory and is sent only if the visitor accepts.
+// Add `once: "<key>"` to send it at most once per browser (e.g. once per Stripe checkout).
+//
+// Links to other services that should carry the visitor's PostHog ID (Youform) get
+// data-ph-id-param="param_name"; the ID is added only after consent and removed on decline.
 //
 // Sections: a root element with data-ph-section="name" sends section_viewed { section }
 // once per page view, when half of it (or half the screen) is showing.
@@ -23,11 +29,25 @@
   import { getConsent, onConsentChange } from '../lib/consent';
 
   const key = import.meta.env.PUBLIC_POSTHOG_KEY;
-  const host = import.meta.env.PUBLIC_POSTHOG_HOST ?? 'https://eu.i.posthog.com';
+  // Our own proxy to PostHog EU (worker/index.js on Cloudflare, astro.config.mjs in dev), so tracking
+  // protection doesn't drop events from visitors who accepted.
+  const host = '/ingest';
   const CHECKOUT_PREFIX = 'https://buy.stripe.com/';
+
+  type Capture = { event: string; props?: Record<string, unknown>; queue?: boolean; once?: string };
 
   let started = false;
   let sectionObserver: IntersectionObserver | undefined;
+  const pending: Capture[] = []; // queued events, held in memory until consent
+
+  const isOn = () => started && !posthog.has_opted_out_capturing();
+
+  const send = ({ event, props, once }: Capture) => {
+    const sentKey = once && `pli_sent_${once}`;
+    if (sentKey && localStorage.getItem(sentKey)) return;
+    posthog.capture(event, props);
+    if (sentKey) localStorage.setItem(sentKey, '1');
+  };
 
   // Pass the PostHog ID to Stripe so a payment can be matched to the visit.
   const tagCheckoutLinks =(id: string | null) => {
@@ -35,6 +55,16 @@
       const url = new URL(link.href);
       if (id) url.searchParams.set('client_reference_id', id);
       else url.searchParams.delete('client_reference_id');
+      link.href = url.href;
+    }
+  };
+
+  // Pass the PostHog ID to other services (Youform) through the parameter each link names.
+  const tagIdLinks = (id: string | null) => {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-ph-id-param]')) {
+      const url = new URL(link.href);
+      if (id) url.searchParams.set(link.dataset.phIdParam!, id);
+      else url.searchParams.delete(link.dataset.phIdParam!);
       link.href = url.href;
     }
   };
@@ -68,6 +98,7 @@
       started = true;
       posthog.init(key!, {
         api_host: host,
+        ui_host: 'https://eu.posthog.com', // links from the toolbar etc. still open PostHog itself
         defaults: '2025-05-24', // pageviews + pageleaves handled automatically
         person_profiles: 'identified_only',
         // Global error tracking: wraps window.onerror and unhandledrejection to send $exception events.
@@ -88,13 +119,16 @@
       posthog.logger.info('landing page loaded', { path: window.location.pathname });
     }
     tagCheckoutLinks(posthog.get_distinct_id());
+    tagIdLinks(posthog.get_distinct_id());
     watchSections();
+    for (const item of pending.splice(0)) send(item);
   };
 
   const stop = () => {
     if (!started) return;
     sectionObserver?.disconnect();
     tagCheckoutLinks(null);
+    tagIdLinks(null);
     posthog.stopSessionRecording();
     posthog.opt_out_capturing();
     posthog.set_config({ disable_persistence: true }); // so PostHog can't write its cookie back
@@ -103,7 +137,7 @@
       if (name.startsWith('ph_')) document.cookie = `${name}=; Max-Age=0; path=/`;
     }
     for (const name of Object.keys(localStorage)) {
-      if (name.startsWith('ph_')) localStorage.removeItem(name);
+      if (name.startsWith('ph_') || name.startsWith('pli_sent_')) localStorage.removeItem(name);
     }
   };
 
@@ -120,7 +154,7 @@
     });
 
     document.addEventListener('click', (event) => {
-      if (!started || posthog.has_opted_out_capturing()) return;
+      if (!isOn()) return;
       const el = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-ph-event]');
       if (!el) return;
       const props: Record<string, string> = {};
@@ -130,7 +164,10 @@
           props[prop.charAt(0).toLowerCase() + prop.slice(1)] = value;
         }
       }
-      posthog.capture(el.dataset.phEvent!, props);
+      // Links that leave the site (Stripe, Youform) unload the page at once: send the event now,
+      // by beacon, instead of waiting for PostHog's next batch, which would be lost.
+      const leaving = el instanceof HTMLAnchorElement && el.origin !== location.origin;
+      posthog.capture(el.dataset.phEvent!, props, leaving ? { send_instantly: true, transport: 'sendBeacon' } : undefined);
       if (el.dataset.phEvent === 'pilot_cta_clicked') {
         posthog.logger.info('pilot checkout cta clicked', { location: props.location ?? 'unknown' });
       }
@@ -139,9 +176,9 @@
     // Events that aren't plain clicks (e.g. an FAQ opening) are sent from components as:
     //   document.dispatchEvent(new CustomEvent('ph:capture', { detail: { event, props } }))
     document.addEventListener('ph:capture', (event) => {
-      if (!started || posthog.has_opted_out_capturing()) return;
-      const { event: name, props } = (event as CustomEvent<{ event: string; props?: Record<string, unknown> }>).detail;
-      posthog.capture(name, props);
+      const item = (event as CustomEvent<Capture>).detail;
+      if (isOn()) send(item);
+      else if (item.queue && getConsent() !== 'declined') pending.push(item);
     });
   } else if (import.meta.env.DEV) {
     console.error(

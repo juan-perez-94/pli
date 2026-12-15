@@ -1,0 +1,166 @@
+---
+// Partner's page: the link we email to the partner of a couple who paid.
+//   https://lovepli.com/join?couple=<couple_id>
+// couple_id is the payer's Stripe checkout session ID; it is a hidden field in the payer's Youform
+// answers, so it can be copied from there into the partner's email.
+// The button opens the same Youform onboarding with couple_id, role=partner and, only if they
+// accepted cookies, ph_id. No Figma frame: built from /welcome's pieces. Kept out of search results.
+import Layout from '../layouts/Layout.astro';
+import Footer from '../components/sections/Footer.astro';
+import Button from '../components/ui/Button.astro';
+import Chip from '../components/ui/Chip.astro';
+import LetterCard from '../components/ui/LetterCard.astro';
+import Logo from '../components/ui/Logo.astro';
+import Pli from '../components/ui/Pli.astro';
+import { LETTER_DATES, ONBOARDING_URL, PILOT } from '../config';
+---
+
+<Layout title="Your place is saved — pli" description="Your partner saved you a place in the first edition of pli." noindex>
+  <main class="join container" data-ph-section="join">
+    <a class="join__logo" href="/" aria-label="pli home"><Logo width={96} /></a>
+
+    <div class="join__intro">
+      <div class="join__chips">
+        <Chip tone="ink">{PILOT.edition}</Chip>
+        <Chip>{PILOT.season}</Chip>
+      </div>
+      <h1 class="t-display-xl">Your partner saved you <em>a place.</em></h1>
+      <p class="t-lede">
+        Three letters you each write alone and open together. <em>The first one arrives on {LETTER_DATES[0]}.</em>
+      </p>
+    </div>
+
+    <LetterCard as="div" class="next">
+      <p class="next__label t-label">Your turn</p>
+      <h2 class="t-heading-l">Tell us a little about you</h2>
+      <p class="t-body-l">
+        A few short questions so we can set up your letters. Nothing is shared until you've both answered.
+      </p>
+      <Button
+        href={ONBOARDING_URL}
+        event="onboarding_started"
+        location="join"
+        class="next__button"
+        data-join
+        data-ph-id-param="ph_id"
+        data-ph-role="partner"
+      >
+        Start with a few questions
+      </Button>
+      <p class="next__missing t-body" data-join-missing hidden>
+        This link is missing its code. Please use the link from the email we sent you.
+      </p>
+    </LetterCard>
+
+    <p class="join__sign t-serif-body"><em>Sealed with care,</em><br />Laura from <Pli /></p>
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  const coupleId = new URLSearchParams(location.search).get('couple');
+  const button = document.querySelector<HTMLAnchorElement>('[data-join]');
+
+  if (button) {
+    if (coupleId) {
+      const url = new URL(button.href);
+      url.searchParams.set('couple_id', coupleId);
+      url.searchParams.set('role', 'partner');
+      button.href = url.href;
+      button.dataset.phCoupleId = coupleId; // onboarding_started { role, couple_id }
+
+      // Queued so it still counts if the partner accepts cookies on this page.
+      document.dispatchEvent(
+        new CustomEvent('ph:capture', {
+          detail: { event: 'partner_invite_opened', props: { couple_id: coupleId }, queue: true, once: `invite_${coupleId}` },
+        }),
+      );
+    } else {
+      // Without the couple's code the answers can't be matched to the payer, so don't send them on.
+      button.hidden = true;
+      document.querySelector<HTMLElement>('[data-join-missing]')!.hidden = false;
+    }
+  }
+</script>
+
+<style>
+  .join {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: calc(760px + 2 * var(--gutter));
+    padding-top: clamp(var(--space-6), 5vw, var(--space-8));
+    padding-bottom: var(--space-9);
+    text-align: center;
+  }
+  .join__logo {
+    display: inline-flex;
+  }
+  .join__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    margin-top: clamp(var(--space-8), 8vw, var(--space-9));
+  }
+  .join__chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+  .join__intro h1 {
+    line-height: 1.15;
+  }
+  .join h1,
+  .join h2,
+  .join .t-lede {
+    text-wrap: balance;
+  }
+
+  .join :global(.next) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    width: 100%;
+    margin-top: var(--space-8);
+    padding: clamp(var(--space-6), 4vw, var(--space-8));
+  }
+  .next__label {
+    color: var(--color-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .join :global(.next .t-body-l) {
+    max-width: 34em;
+  }
+  .join :global(.next__button) {
+    margin-top: var(--space-3);
+  }
+  .join :global(.next__button[hidden]) {
+    display: none;
+  }
+  .next__missing {
+    color: var(--color-accent);
+  }
+
+  .join__sign {
+    margin-top: var(--space-8);
+  }
+  .join__sign :global(.pli) {
+    font-size: 1em;
+  }
+
+  @media (max-width: 719px) {
+    .join__intro {
+      margin-top: var(--space-7);
+    }
+    .join :global(.next) {
+      margin-top: var(--space-7);
+    }
+    .join__intro h1 {
+      font-size: clamp(2.5rem, 11vw, 3rem);
+    }
+  }
+</style>

@@ -1,9 +1,13 @@
 {
-  // Cloudflare Worker that serves the static Astro build (no server code).
-  // Workers Builds runs `npm run build`, then `npx wrangler deploy` uploads ./dist.
+  // Cloudflare Worker for lovepli.com: the static Astro build, plus a PostHog proxy at /ingest/*.
+  // Workers Builds runs `npm run build`, then `npx wrangler deploy` uploads ./dist and the Worker.
   "name": "pli",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Only the proxy runs code; every other request is served straight from ./dist.
+    "run_worker_first": ["/ingest/*"]
   }
 }

@@ -22,4 +22,21 @@ process.env.PUBLIC_SITE_VERSION = commit;
 // https://astro.build/config
 export default defineConfig({
   site: 'https://lovepli.com',
+  vite: {
+    server: {
+      // Same PostHog proxy as worker/index.js on Cloudflare, for `npm run dev`.
+      proxy: {
+        '^/ingest/(static|array)/': {
+          target: 'https://eu-assets.i.posthog.com',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/ingest/, ''),
+        },
+        '/ingest': {
+          target: 'https://eu.i.posthog.com',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/ingest/, ''),
+        },
+      },
+    },
+  },
 });

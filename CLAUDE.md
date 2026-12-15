@@ -22,14 +22,15 @@ Marketing/acquisition landing for **pli**, a guided journal of letters for coupl
 - `src/components/ui/` — primitives (Button, Chip, MetaList, LetterCard, Logo, Pli wordmark).
 - `src/components/sections/` — one file per landing section, composed in `src/pages/index.astro`.
 - Pilot facts (price, seats, letter dates, checkout + onboarding URLs) live in `src/config.ts`.
-- `/welcome` (`src/pages/welcome.astro`) is the post-payment page Stripe redirects to (`?session_id={CHECKOUT_SESSION_ID}`); its button opens the Youform onboarding (`ONBOARDING_URL`). It's `noindex`.
+- `/welcome` (`src/pages/welcome.astro`) is the post-payment page Stripe redirects to (`?session_id={CHECKOUT_SESSION_ID}`); its button opens the Youform onboarding (`ONBOARDING_URL`). It's `noindex`. It sends `pilot_payment_completed` and adds Youform hidden fields `couple_id` (Stripe session ID), `role=payer` and, with consent, `ph_id`.
+- `/join?couple=<couple_id>` (`src/pages/join.astro`) is the partner's link (we email it); same Youform form with `role=partner`. Onboarding completion reaches PostHog via a Youform webhook, not a page.
 - Brand masters: `src/assets/brand/pli-icon.png` (app icon, 512px, accent red with two overlapping ovals) and `pli-logo.png` (icon + "pli" wordmark). Favicons in `public/` (favicon.ico 16/32/48, icon-192/512, apple-touch-icon 180 on solid red) are generated from the icon.
 - When passing `class` to a child component, the child must spread `...rest` onto its root, or scoped styles won't reach it.
 
 ## Stack
 - Astro (static output), TypeScript strict. Keep JS minimal; prefer `.astro` components and scoped styles.
 - Analytics: **PostHog** via `posthog-js`, set up in `src/components/PostHog.astro` and included in `src/layouts/Layout.astro`.
-  - Env vars: `PUBLIC_POSTHOG_KEY`, `PUBLIC_POSTHOG_HOST` (EU cloud). See `.env.example`.
+  - Env var: `PUBLIC_POSTHOG_KEY`. See `.env.example`. Events go through our own `/ingest` proxy to PostHog EU: `worker/index.js` on Cloudflare (`wrangler.jsonc`), a Vite proxy in `astro.config.mjs` for dev.
   - Track clicks declaratively: `data-ph-event="event_name"` plus optional `data-ph-*` properties.
   - Event naming: `snake_case`, object_verb (e.g. `pilot_cta_clicked`, `faq_opened`).
   - Strict consent: PostHog loads only after Accept in `src/components/ConsentBanner.astro` (choice in `src/lib/consent.ts`). Never capture outside that gate.
