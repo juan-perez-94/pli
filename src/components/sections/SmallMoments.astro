@@ -5,14 +5,14 @@
 // The timer holds while the pointer or keyboard focus is on the text, or the section is off screen.
 // Without JS both items are simply shown open.
 import quoteMark from '../../assets/figma/quote.svg';
-import Pli from '../ui/Pli.astro';
+import { rich } from '../../lib/content';
 ---
 
 <section class="moments container" aria-label="Why it matters" data-moments data-ph-section="small_moments">
   <figure class="moments__quote">
     <img src={quoteMark.src} width="91" height="97" alt="" />
     <blockquote class="t-display-m">
-      <p>While you plan the big day, don't forget to look at the person beside you."</p>
+      <p set:html={rich('moments.quote')} />
     </blockquote>
   </figure>
 
@@ -22,35 +22,24 @@ import Pli from '../ui/Pli.astro';
       <h2 class="item__heading t-heading-l">
         <button type="button" id="moments-btn-0" aria-expanded="true" aria-controls="moments-panel-0">
           <span class="item__dot" aria-hidden="true"></span>
-          <span>Small moments, <em>big difference</em></span>
+          <span set:html={rich('moments.1.title')} />
         </button>
       </h2>
       <div class="item__panel" id="moments-panel-0" role="region" aria-labelledby="moments-btn-0">
         <div class="item__inner">
           <span class="item__progress" aria-hidden="true"><span class="item__fill"></span></span>
           <div class="item__text t-body-l">
-            <p>
-              Love rarely lives in the big gestures. It lives in a glance across the table, a question at
-              the end of a long day, the moment one of you says "look at this" and the other really looks.
-            </p>
-            <p>
-              Psychologists call these moments bids. In a six-year study of newlyweds, <strong
-                >the couples who stayed together turned toward each other's bids 86% of the time.</strong
-              >
-              The couples who later divorced, 33%. <em
-                >(<a
-                  href="https://www.gottman.com/blog/turn-toward-instead-of-away/"
-                  target="_blank"
-                  rel="noopener"
-                  data-ph-event="source_link_clicked"
-                  data-ph-source="gottman">The Gottman Institute</a
-                >)</em
-              >
-            </p>
-            <p class="item__close">
-              Relationships aren't found. They're built, one small moment at a time. <Pli /> gives you a
-              few of those moments, to keep.
-            </p>
+            <p set:html={rich('moments.1.p1')} />
+            <p
+              set:html={rich('moments.1.p2', {
+                link: {
+                  phrase: 'The Gottman Institute',
+                  href: 'https://www.gottman.com/blog/turn-toward-instead-of-away/',
+                  source: 'gottman',
+                },
+              })}
+            />
+            <p class="item__close" set:html={rich('moments.1.close')} />
           </div>
         </div>
       </div>
@@ -61,34 +50,24 @@ import Pli from '../ui/Pli.astro';
       <h2 class="item__heading t-heading-l">
         <button type="button" id="moments-btn-1" aria-expanded="true" aria-controls="moments-panel-1">
           <span class="item__dot" aria-hidden="true"></span>
-          <span>Your story, <em>kept</em></span>
+          <span set:html={rich('moments.2.title')} />
         </button>
       </h2>
       <div class="item__panel" id="moments-panel-1" role="region" aria-labelledby="moments-btn-1">
         <div class="item__inner">
           <span class="item__progress" aria-hidden="true"><span class="item__fill"></span></span>
           <div class="item__text t-body-l">
-            <p>
-              Your story didn’t start with the proposal. Each letter helps you treasure what you’ve lived
-              together so far, and shape what comes next, side by side.
-            </p>
-            <p>
-              <strong
-                >Moments like these can feel small while you’re living them. They rarely stay small.</strong
-              >
-              When Harvard researchers asked people to write about an ordinary day with their partner, they
-              underestimated how much they’d enjoy rereading it later. (<a
-                href="https://journals.sagepub.com/doi/10.1177/0956797614542274"
-                target="_blank"
-                rel="noopener"
-                data-ph-event="source_link_clicked"
-                data-ph-source="psychological_science"><em>Psychological Science, 2014</em></a
-              >)
-            </p>
-            <p class="item__close">
-              So <Pli /> keeps them for you. After Valentine’s Day, you receive all three letters, yours to
-              come back to on anniversaries, in the years ahead, and whenever life changes you both.
-            </p>
+            <p set:html={rich('moments.2.p1')} />
+            <p
+              set:html={rich('moments.2.p2', {
+                link: {
+                  phrase: 'Psychological Science, 2014',
+                  href: 'https://journals.sagepub.com/doi/10.1177/0956797614542274',
+                  source: 'psychological_science',
+                },
+              })}
+            />
+            <p class="item__close" set:html={rich('moments.2.close')} />
           </div>
         </div>
       </div>
@@ -313,10 +292,10 @@ import Pli from '../ui/Pli.astro';
     padding-top: var(--space-4);
     padding-left: var(--space-6);
   }
-  .item__text strong {
+  .item__text :global(strong) {
     font-weight: var(--weight-medium);
   }
-  .item__text a {
+  .item__text :global(a) {
     text-underline-offset: 3px;
   }
   .item__close {

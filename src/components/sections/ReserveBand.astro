@@ -1,19 +1,17 @@
 ---
 import Button from '../ui/Button.astro';
-import { PILOT } from '../../config';
+import { PILOT, rich, text } from '../../lib/content';
 ---
 
 <section class="container" aria-labelledby="reserve-title" data-ph-section="reserve_band">
   <div class="band">
-    <h2 id="reserve-title" class="band__title t-display-m">
-      Three evenings.<br /><em>Just the two of you.</em>
-    </h2>
+    <h2 id="reserve-title" class="band__title t-display-m" set:html={rich('reserve.title')} />
     <div class="band__action">
       <p class="band__price">
         <span class="band__amount">{PILOT.price}</span>
         <span class="band__note">{PILOT.priceNote}</span>
       </p>
-      <Button location="reserve_band">Reserve your place</Button>
+      <Button location="reserve_band">{text('cta.reserve')}</Button>
     </div>
   </div>
 </section>

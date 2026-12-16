@@ -4,16 +4,16 @@
 import Button from '../ui/Button.astro';
 import Logo from '../ui/Logo.astro';
 import MetaList from '../ui/MetaList.astro';
-import { PILOT } from '../../config';
+import { PILOT, text } from '../../lib/content';
 ---
 
-<aside class="bar" aria-label="Reserve your place" data-bar data-visible="false">
+<aside class="bar" aria-label={text('cta.reserve')} data-bar data-visible="false">
   <a class="bar__logo" href="#top" aria-label="pli, back to top">
     <Logo width={100} />
   </a>
   <div class="bar__action">
     <MetaList class="bar__meta" items={[PILOT.price, PILOT.seats, PILOT.firstLetter]} />
-    <Button class="bar__button" location="sticky_bar">Reserve your place</Button>
+    <Button class="bar__button" location="sticky_bar">{text('cta.reserve')}</Button>
   </div>
 </aside>
 

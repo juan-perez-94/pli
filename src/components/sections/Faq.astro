@@ -1,89 +1,36 @@
 ---
 // FAQ accordion built on <details>, so it works without JS.
-// Only the first answer is in Figma. The rest are DRAFTS written from facts elsewhere on the page —
-// review them before launch.
 import plusIcon from '../../assets/figma/faq-plus.svg';
 import closeIcon from '../../assets/figma/faq-minus.svg';
-import Pli from '../ui/Pli.astro';
+import { rich, text } from '../../lib/content';
+
+const faqs = [
+  { question: text('faq.1.q'), answer: rich('faq.1.a') },
+  { question: text('faq.2.q'), answer: rich('faq.2.a') },
+  { question: text('faq.3.q'), answer: rich('faq.3.a') },
+  { question: text('faq.4.q'), answer: rich('faq.4.a') },
+  { question: text('faq.5.q'), answer: rich('faq.5.a') },
+];
 ---
 
 <section class="faq container" aria-labelledby="faq-title" data-faq data-ph-section="faq">
-  <h2 id="faq-title" class="t-display-xl">FAQs</h2>
+  <h2 id="faq-title" class="t-display-xl" set:html={rich('faq.title')} />
 
   <div class="faq__list">
-    <details name="faq" open>
-      <summary>
-        <span class="t-heading-l">What if my partner isn't keen?</span>
-        <span class="icon" aria-hidden="true">
-          <img class="icon__plus" src={plusIcon.src} width="40" height="40" alt="" />
-          <img class="icon__close" src={closeIcon.src} width="40" height="40" alt="" />
-        </span>
-      </summary>
-      <p class="t-body-l">
-        <Pli /> takes two, so show them this page first. It's about ten minutes at a time, nothing is
-        shared until you've both answered, and you have a full refund until your first letter is opened.
-      </p>
-    </details>
-
-    <details name="faq">
-      <summary>
-        <span class="t-heading-l">Is pli counselling?</span>
-        <span class="icon" aria-hidden="true">
-          <img class="icon__plus" src={plusIcon.src} width="40" height="40" alt="" />
-          <img class="icon__close" src={closeIcon.src} width="40" height="40" alt="" />
-        </span>
-      </summary>
-      <!-- DRAFT: not in Figma -->
-      <p class="t-body-l">
-        No. <Pli /> isn't therapy and doesn't replace it. It's a guided way to write to each other, then
-        sit down and talk about what you found.
-      </p>
-    </details>
-
-    <details name="faq">
-      <summary>
-        <span class="t-heading-l">Where do our answers go?</span>
-        <span class="icon" aria-hidden="true">
-          <img class="icon__plus" src={plusIcon.src} width="40" height="40" alt="" />
-          <img class="icon__close" src={closeIcon.src} width="40" height="40" alt="" />
-        </span>
-      </summary>
-      <!-- DRAFT: not in Figma (taken from the "Sealed means sealed" card) -->
-      <p class="t-body-l">
-        Your partner sees your answers only when you open them together. Our small team reads them to
-        prepare each letter, and no one else does. You keep your letters; we delete our copy on 14 May
-        2027.
-      </p>
-    </details>
-
-    <details name="faq">
-      <summary>
-        <span class="t-heading-l">Do we need to plan a date?</span>
-        <span class="icon" aria-hidden="true">
-          <img class="icon__plus" src={plusIcon.src} width="40" height="40" alt="" />
-          <img class="icon__close" src={closeIcon.src} width="40" height="40" alt="" />
-        </span>
-      </summary>
-      <!-- DRAFT: not in Figma -->
-      <p class="t-body-l">
-        No. Each of you answers in about ten minutes, whenever suits you. When your letter is ready, pick
-        a quiet evening at home to open it together.
-      </p>
-    </details>
-
-    <details name="faq">
-      <summary>
-        <span class="t-heading-l">What if a week gets busy?</span>
-        <span class="icon" aria-hidden="true">
-          <img class="icon__plus" src={plusIcon.src} width="40" height="40" alt="" />
-          <img class="icon__close" src={closeIcon.src} width="40" height="40" alt="" />
-        </span>
-      </summary>
-      <!-- DRAFT: not in Figma -->
-      <p class="t-body-l">
-        That's fine. Your letter waits for you, and we put it together once you've both answered.
-      </p>
-    </details>
+    {
+      faqs.map((faq, i) => (
+        <details name="faq" open={i === 0}>
+          <summary>
+            <span class="t-heading-l">{faq.question}</span>
+            <span class="icon" aria-hidden="true">
+              <img class="icon__plus" src={plusIcon.src} width="40" height="40" alt="" />
+              <img class="icon__close" src={closeIcon.src} width="40" height="40" alt="" />
+            </span>
+          </summary>
+          <p class="t-body-l" set:html={faq.answer} />
+        </details>
+      ))
+    }
   </div>
 </section>
 

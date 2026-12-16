@@ -19,7 +19,7 @@ import Button from '../ui/Button.astro';
 import Chip from '../ui/Chip.astro';
 import Logo from '../ui/Logo.astro';
 import MetaList from '../ui/MetaList.astro';
-import { PILOT } from '../../config';
+import { PILOT, rich, text } from '../../lib/content';
 
 const FRAME = { w: 1440, h: 1024 };
 
@@ -87,7 +87,7 @@ const styleFor = (p: Photo & { z: number }, i: number) =>
   <header class="brand">
     <Logo width={120} />
     <span class="brand__rule"></span>
-    <p class="brand__tagline">Letters<br /><em>for two.</em></p>
+    <p class="brand__tagline" set:html={rich('hero.tagline')} />
   </header>
 
   <div class="copy">
@@ -96,18 +96,12 @@ const styleFor = (p: Photo & { z: number }, i: number) =>
         <Chip tone="ink">{PILOT.edition}</Chip>
         <Chip>{PILOT.season}</Chip>
       </div>
-      <h1 id="hero-title" class="copy__title t-display-xl">
-        Your love story,<br /> <em>in your own words.</em>
-      </h1>
-      <p class="copy__lede t-lede">
-        Three letters you each write alone and open together. <em
-          >Three evenings to stop planning and really look at the person you’re marrying.</em
-        >
-      </p>
+      <h1 id="hero-title" class="copy__title t-display-xl" set:html={rich('hero.title')} />
+      <p class="copy__lede t-lede" set:html={rich('hero.lede')} />
     </div>
     <div class="copy__cta" data-hero-cta>
-      <MetaList class="copy__meta" items={[`${PILOT.price} per couple`, PILOT.seats, PILOT.firstLetter]} />
-      <Button location="hero">Reserve your place</Button>
+      <MetaList class="copy__meta" items={[text('hero.price_line'), PILOT.seats, PILOT.firstLetter]} />
+      <Button location="hero">{text('cta.reserve')}</Button>
     </div>
   </div>
 </section>

@@ -9,5 +9,7 @@
     "binding": "ASSETS",
     // Only the proxy runs code; every other request is served straight from ./dist.
     "run_worker_first": ["/ingest/*"]
-  }
+  },
+  // Lets other branches get their own preview address (`npx wrangler preview`). No separate settings needed.
+  "previews": {}
 }

@@ -1,16 +1,16 @@
 ---
 // Cookie banner. Shown until the visitor chooses; Accept and Decline carry equal weight.
 // Any element with data-consent-open (the footer's "Cookie settings") brings it back.
+import { text } from '../lib/content';
 ---
 
 <div class="consent" role="region" aria-label="Cookie choice" data-consent hidden>
   <p class="consent__text t-body">
-    We'd like to count visits and see which parts of this page help couples decide. Only if you say
-    yes. <a href="/privacy">How we use it</a>
+    {text('consent.text')} <a href="/privacy">{text('consent.link')}</a>
   </p>
   <div class="consent__actions">
-    <button type="button" class="consent__button" data-consent-choice="declined">Decline</button>
-    <button type="button" class="consent__button" data-consent-choice="accepted">Accept</button>
+    <button type="button" class="consent__button" data-consent-choice="declined">{text('consent.decline')}</button>
+    <button type="button" class="consent__button" data-consent-choice="accepted">{text('consent.accept')}</button>
   </div>
 </div>
 

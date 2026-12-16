@@ -11,8 +11,8 @@ import Button from '../components/ui/Button.astro';
 import Chip from '../components/ui/Chip.astro';
 import LetterCard from '../components/ui/LetterCard.astro';
 import Logo from '../components/ui/Logo.astro';
-import Pli from '../components/ui/Pli.astro';
-import { LETTER_DATES, ONBOARDING_URL, PILOT } from '../config';
+import { ONBOARDING_URL } from '../config';
+import { PILOT, rich, text } from '../lib/content';
 ---
 
 <Layout title="Your place is saved — pli" description="Your partner saved you a place in the first edition of pli." noindex>
@@ -24,18 +24,14 @@ import { LETTER_DATES, ONBOARDING_URL, PILOT } from '../config';
         <Chip tone="ink">{PILOT.edition}</Chip>
         <Chip>{PILOT.season}</Chip>
       </div>
-      <h1 class="t-display-xl">Your partner saved you <em>a place.</em></h1>
-      <p class="t-lede">
-        Three letters you each write alone and open together. <em>The first one arrives on {LETTER_DATES[0]}.</em>
-      </p>
+      <h1 class="t-display-xl" set:html={rich('join.title')} />
+      <p class="t-lede" set:html={rich('join.lede')} />
     </div>
 
     <LetterCard as="div" class="next">
-      <p class="next__label t-label">Your turn</p>
-      <h2 class="t-heading-l">Tell us a little about you</h2>
-      <p class="t-body-l">
-        A few short questions so we can set up your letters. Nothing is shared until you've both answered.
-      </p>
+      <p class="next__label t-label">{text('join.next.label')}</p>
+      <h2 class="t-heading-l" set:html={rich('join.next.title')} />
+      <p class="t-body-l" set:html={rich('join.next.body')} />
       <Button
         href={ONBOARDING_URL}
         event="onboarding_started"
@@ -45,14 +41,12 @@ import { LETTER_DATES, ONBOARDING_URL, PILOT } from '../config';
         data-ph-id-param="ph_id"
         data-ph-role="partner"
       >
-        Start with a few questions
+        {text('cta.onboarding')}
       </Button>
-      <p class="next__missing t-body" data-join-missing hidden>
-        This link is missing its code. Please use the full link your partner sent you.
-      </p>
+      <p class="next__missing t-body" data-join-missing hidden>{text('join.missing')}</p>
     </LetterCard>
 
-    <p class="join__sign t-serif-body"><em>Sealed with care,</em><br />Laura from <Pli /></p>
+    <p class="join__sign t-serif-body" set:html={rich('signoff')} />
   </main>
   <Footer />
 </Layout>

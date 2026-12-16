@@ -1,36 +1,33 @@
 ---
-import { LETTER_DATES } from '../../config';
+import { LETTER_DATES, rich, text } from '../../lib/content';
 import LetterCard from '../ui/LetterCard.astro';
 
 const letters = [
   {
     number: '001',
     date: LETTER_DATES[0],
-    question: 'Saving, spending, and what "enough" means to each of you.',
-    theme: 'Through Your Eyes',
+    question: rich('letters.1.question'),
+    theme: text('letters.1.theme'),
   },
   {
     number: '002',
     date: LETTER_DATES[1],
-    question: "What comes first when everything can't.",
-    theme: 'When Life Gets Busy',
+    question: rich('letters.2.question'),
+    theme: text('letters.2.theme'),
   },
   {
     number: '003',
     date: LETTER_DATES[2],
-    question: 'Ten years from now, where do you wake up?',
-    theme: 'The Life We Want',
+    question: rich('letters.3.question'),
+    theme: text('letters.3.theme'),
   },
 ];
 ---
 
 <section class="letters container" aria-labelledby="letters-title" data-ph-section="letters">
   <header class="letters__intro">
-    <h2 id="letters-title" class="t-display-l">One winter, <em>three letters</em></h2>
-    <p class="letters__sub t-body-l">
-      Three letters over four weeks, about ten minutes each to answer.
-      <em class="t-accent">The last one opens on Valentine's Day.</em>
-    </p>
+    <h2 id="letters-title" class="t-display-l" set:html={rich('letters.title')} />
+    <p class="letters__sub t-body-l" set:html={rich('letters.sub', { emClass: 't-accent' })} />
   </header>
 
   <ol class="letters__list">
@@ -43,7 +40,7 @@ const letters = [
                 <span class="t-label t-accent">Letter {letter.number}</span>
                 <time class="t-body">{letter.date}</time>
               </p>
-              <h3 class="letter__question t-heading-l">{letter.question}</h3>
+              <h3 class="letter__question t-heading-l" set:html={letter.question} />
             </div>
             <p class="letter__theme">{letter.theme}</p>
           </LetterCard>

@@ -1,4 +1,4 @@
-// Pilot facts used across the page. Change them here, not in components.
+// Links of the pilot flow. Prices, dates and every other text live in the content workbook (src/lib/content.ts).
 
 /**
  * Pilot flow: landing → Stripe payment link → /welcome → Youform onboarding.
@@ -12,15 +12,3 @@ export const CHECKOUT_URL = import.meta.env.PUBLIC_SITE_ENV === 'production' ? C
 
 /** Youform onboarding, opened from /welcome after payment. */
 export const ONBOARDING_URL = 'https://app.youform.com/forms/a9ctu1dx';
-
-/** The three letters, as shown on the landing ("One winter, three letters") and on /welcome. */
-export const LETTER_DATES = ['20 January', '29 January', '7 February'] as const;
-
-export const PILOT = {
-  price: '€19',
-  priceNote: 'per couple, paid once',
-  seats: 'Only 15 couples',
-  firstLetter: 'First letter on 20 January',
-  edition: 'The first edition',
-  season: 'Winter 2027',
-} as const;

@@ -9,45 +9,47 @@ import step2 from '../../assets/how/step-2.webp'; // 6.9s loop
 import step3 from '../../assets/how/step-3.webp'; // 7.2s loop
 import pauseIcon from '../../assets/figma/carousel-next.svg';
 import LetterCard from '../ui/LetterCard.astro';
+import { rich, text } from '../../lib/content';
 
 interface Step {
   title: string;
+  /** HTML */
   body: string;
   seconds: number;
   image: string;
-  /** Caption under the illustration; `italic` follows `plain`, on a new line if `breakLine`. */
-  caption: { plain: string; italic: string; breakLine?: boolean };
+  /** Caption under the illustration (HTML). */
+  caption: string;
 }
 
 const steps: Step[] = [
   {
-    title: 'Apart',
-    body: "Each of you answers a few questions on your own, in about ten minutes. Nothing is shared until you've both answered.",
+    title: text('how.1.title'),
+    body: rich('how.1.body'),
     seconds: 11,
     image: step1.src,
-    caption: { plain: 'Your words stay yours ', italic: 'until you’ve both written.' },
+    caption: rich('how.1.caption'),
   },
   {
-    title: 'Together',
-    body: 'We bring your answers side by side, beautifully laid out, and you open it together, like a letter.',
+    title: text('how.2.title'),
+    body: rich('how.2.body'),
     seconds: 10,
     image: step2.src,
-    caption: { plain: 'Sealed with care. ', italic: 'Opened only together.' },
+    caption: rich('how.2.caption'),
   },
   {
-    title: 'Face to face',
-    body: 'Then you talk about what you found: the things neither of you had said out loud.',
+    title: text('how.3.title'),
+    body: rich('how.3.body'),
     seconds: 10,
     image: step3.src,
-    caption: { plain: 'No right answers. No scores.', italic: 'Just what’s true for you two.', breakLine: true },
+    caption: rich('how.3.caption'),
   },
 ];
 ---
 
 <section class="how container" aria-labelledby="how-title" data-how data-ph-section="how_it_works">
   <div class="how__intro">
-    <p class="t-body">How it works</p>
-    <h2 id="how-title" class="t-display-l">How a letter works</h2>
+    <p class="t-body">{text('how.label')}</p>
+    <h2 id="how-title" class="t-display-l" set:html={rich('how.title')} />
   </div>
 
   <ol class="how__steps" role="tablist" aria-label="Steps">
@@ -66,7 +68,7 @@ const steps: Step[] = [
           >
             <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
             <span class="step__title t-heading-m">{step.title}</span>
-            <span class="step__body t-body-l">{step.body}</span>
+            <span class="step__body t-body-l" set:html={step.body} />
           </button>
         </li>
       ))
@@ -86,11 +88,7 @@ const steps: Step[] = [
           inert={i !== 0}
         >
           <img src={step.image} width="416" height="416" alt="" loading="lazy" decoding="async" />
-          <figcaption class="t-serif-body">
-            {step.caption.plain}
-            {step.caption.breakLine && <br />}
-            <em>{step.caption.italic}</em>
-          </figcaption>
+          <figcaption class="t-serif-body" set:html={step.caption} />
         </LetterCard>
       ))
     }

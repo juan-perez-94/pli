@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import photo from '../../assets/photos/burgundy-flowers-holding-hands.jpg';
-import Pli from '../ui/Pli.astro';
+import { rich } from '../../lib/content';
 ---
 
 <section class="room container" aria-labelledby="room-title" data-ph-section="make_room">
@@ -13,13 +13,8 @@ import Pli from '../ui/Pli.astro';
     sizes="(min-width: 960px) 400px, 100vw"
   />
   <div class="room__copy">
-    <h2 id="room-title" class="t-display-l">
-      A wedding takes months to plan. <em>A marriage takes a lifetime.</em>
-    </h2>
-    <p class="t-serif-body">
-      Between the venue, the guest list and the seating plan, there's rarely an evening that's only
-      about the two of you. <em><Pli /> gives you three.</em>
-    </p>
+    <h2 id="room-title" class="t-display-l" set:html={rich('room.title')} />
+    <p class="t-serif-body" set:html={rich('room.body')} />
   </div>
 </section>
 

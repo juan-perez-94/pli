@@ -18,8 +18,8 @@ import Button from '../components/ui/Button.astro';
 import Chip from '../components/ui/Chip.astro';
 import LetterCard from '../components/ui/LetterCard.astro';
 import Logo from '../components/ui/Logo.astro';
-import Pli from '../components/ui/Pli.astro';
-import { LETTER_DATES, ONBOARDING_URL, PILOT } from '../config';
+import { ONBOARDING_URL } from '../config';
+import { LETTER_DATES, PILOT, rich, text } from '../lib/content';
 
 const missingOnboarding = !ONBOARDING_URL;
 if (missingOnboarding) console.warn('[welcome] ONBOARDING_URL is empty in src/config.ts — the button has nowhere to go.');
@@ -38,19 +38,14 @@ if (missingOnboarding) console.warn('[welcome] ONBOARDING_URL is empty in src/co
         <Chip tone="ink">{PILOT.edition}</Chip>
         <Chip>{PILOT.season}</Chip>
       </div>
-      <h1 class="t-display-xl">Thank you. <em>You're in.</em></h1>
-      <p class="t-lede">
-        Your place in the first edition of <Pli /> is reserved. <em>We're really glad you're here.</em>
-      </p>
+      <h1 class="t-display-xl" set:html={rich('welcome.title')} />
+      <p class="t-lede" set:html={rich('welcome.lede')} />
     </div>
 
     <LetterCard as="div" class="next">
-      <p class="next__label t-label">Next step</p>
-      <h2 class="t-heading-l">Tell us about the two of you</h2>
-      <p class="t-body-l">
-        A few short questions so we can set up your letters and your partner's invite link. <Pli /> only
-        works with two, so your first letter waits until you're both in.
-      </p>
+      <p class="next__label t-label">{text('welcome.next.label')}</p>
+      <h2 class="t-heading-l" set:html={rich('welcome.next.title')} />
+      <p class="t-body-l" set:html={rich('welcome.next.body')} />
       <Button
         href={missingOnboarding ? '#onboarding-link-missing' : ONBOARDING_URL}
         event="onboarding_started"
@@ -60,7 +55,7 @@ if (missingOnboarding) console.warn('[welcome] ONBOARDING_URL is empty in src/co
         data-ph-id-param="ph_id"
         data-ph-role="payer"
       >
-        Start with a few questions
+        {text('cta.onboarding')}
       </Button>
       {
         import.meta.env.DEV && missingOnboarding && (
@@ -70,32 +65,30 @@ if (missingOnboarding) console.warn('[welcome] ONBOARDING_URL is empty in src/co
     </LetterCard>
 
     <section class="steps" aria-labelledby="steps-title">
-      <h2 id="steps-title" class="t-heading-m">What happens <em>next</em></h2>
+      <h2 id="steps-title" class="t-heading-m" set:html={rich('welcome.steps.title')} />
       <ol class="steps__list t-body-l">
         <li>
-          <span class="steps__when t-label">Today</span>
-          <p><strong>Your partner joins.</strong> We'll email you a link to share with them; it takes them a couple of minutes.</p>
+          <span class="steps__when t-label">{text('welcome.steps.1.when')}</span>
+          <p set:html={rich('welcome.steps.1.body')} />
         </li>
         <li>
           <span class="steps__when t-label">{LETTER_DATES[0]}</span>
-          <p><strong>Letter 001 arrives by email.</strong> You each write alone, about ten minutes, and seal it.</p>
+          <p set:html={rich('welcome.steps.2.body')} />
         </li>
         <li>
-          <span class="steps__when t-label">Once you've both sealed</span>
-          <p><strong>You open it together.</strong> Nobody reads it before then, not even your partner.</p>
+          <span class="steps__when t-label">{text('welcome.steps.3.when')}</span>
+          <p set:html={rich('welcome.steps.3.body')} />
         </li>
         <li>
           <span class="steps__when t-label">{LETTER_DATES[1]} · {LETTER_DATES[2]}</span>
-          <p><strong>Two more letters follow.</strong> <em class="t-accent">The last one opens on Valentine's Day.</em></p>
+          <p set:html={rich('welcome.steps.4.body', { emClass: 't-accent' })} />
         </li>
       </ol>
     </section>
 
-    <p class="welcome__note t-body t-muted">
-      Your receipt is on its way from Stripe. Full refund available until your first letter is opened.
-    </p>
+    <p class="welcome__note t-body t-muted" set:html={rich('welcome.note')} />
 
-    <p class="welcome__sign t-serif-body"><em>Sealed with care,</em><br />Laura from <Pli /></p>
+    <p class="welcome__sign t-serif-body" set:html={rich('signoff')} />
   </main>
   <Footer />
 </Layout>
@@ -169,7 +162,7 @@ if (missingOnboarding) console.warn('[welcome] ONBOARDING_URL is empty in src/co
     line-height: 1.15;
   }
   /* Keep "You're in." together, and balance the short headings so no word is left alone. */
-  .welcome__intro h1 em {
+  .welcome__intro h1 :global(em) {
     white-space: nowrap;
   }
   .welcome h1,
@@ -258,7 +251,7 @@ if (missingOnboarding) console.warn('[welcome] ONBOARDING_URL is empty in src/co
   .steps__when {
     color: var(--color-accent);
   }
-  .steps__list strong {
+  .steps__list :global(strong) {
     font-weight: var(--weight-medium);
   }
 
