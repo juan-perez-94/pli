@@ -1,8 +1,11 @@
 ---
 // Partner's page: the link the payer gets in their welcome email and shares with their partner.
-//   https://lovepli.com/join?couple=<couple_id>
+//   https://lovepli.com/join?couple=<couple_id>#from=<payer's first name>
 // couple_id is the payer's Stripe checkout session ID. Youform's webhook sends it to the pilot sheet,
 // whose script adds it to the link in the payer's email.
+// #from is optional: it turns "Your partner saved you a place" into "Nora saved you a place". It sits after
+// the # so it never reaches a server, and it's removed from the address before PostHog loads, because
+// PostHog stores no names. ph-no-capture hides it in session replays.
 // The button opens the same Youform onboarding with couple_id, role=partner and ph_id (their
 // PostHog ID if they accepted cookies, otherwise couple_<couple_id>_partner). No Figma frame: built from /welcome's pieces. Kept out of search results.
 import Layout from '../layouts/Layout.astro';
@@ -13,6 +16,9 @@ import LetterCard from '../components/ui/LetterCard.astro';
 import Logo from '../components/ui/Logo.astro';
 import { ONBOARDING_URL } from '../config';
 import { PILOT, rich, text } from '../lib/content';
+
+// The words the payer's name replaces. If the Sheet's text stops using them, the title just stays as written.
+const title = rich('join.title').replace('Your partner', '<span data-join-from>Your partner</span>');
 ---
 
 <Layout title="Your place is saved — pli" description="Your partner saved you a place in the first edition of pli." noindex>
@@ -24,7 +30,19 @@ import { PILOT, rich, text } from '../lib/content';
         <Chip tone="ink">{PILOT.edition}</Chip>
         <Chip>{PILOT.season}</Chip>
       </div>
-      <h1 class="t-display-xl" set:html={rich('join.title')} />
+      <h1 class="t-display-xl" set:html={title} />
+      {/* Inline, so the name is there on first paint and gone from the address before PostHog starts. */}
+      <script is:inline>
+        (() => {
+          const name = (new URLSearchParams(location.hash.slice(1)).get('from') || '').trim();
+          if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+          const slot = document.querySelector('[data-join-from]');
+          // Anyone can write a link, so only something that looks like a name is shown.
+          if (!slot || !/^\p{L}[\p{L}\p{M}'’. -]{0,29}$/u.test(name)) return;
+          slot.textContent = name;
+          slot.classList.add('ph-no-capture');
+        })();
+      </script>
       <p class="t-lede" set:html={rich('join.lede')} />
     </div>
 

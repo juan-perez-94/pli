@@ -25,7 +25,7 @@ Marketing/acquisition landing for **pli**, a guided journal of letters for coupl
 - Content publishing: the Sheet's pli menu commits that JSON to `content-preview` (Cloudflare preview build) or `main` (live). Pull before working locally.
 - Checkout + onboarding URLs live in `src/config.ts`.
 - `/welcome` (`src/pages/welcome.astro`) is the post-payment page Stripe redirects to (`?session_id={CHECKOUT_SESSION_ID}`); its button opens the Youform onboarding (`ONBOARDING_URL`). It's `noindex`. It sends `pilot_payment_completed` and adds Youform hidden fields `couple_id` (Stripe session ID), `role=payer` and, with consent, `ph_id`.
-- `/join?couple=<couple_id>` (`src/pages/join.astro`) is the partner's link (we email it to the payer, who shares it); same Youform form with `role=partner`. Onboarding completion reaches PostHog via a Youform webhook, not a page.
+- `/join?couple=<couple_id>#from=<payer's name>` (`src/pages/join.astro`; the name is optional, shown in the title and kept out of PostHog) is the partner's link (we email it to the payer, who shares it); same Youform form with `role=partner`. Onboarding completion reaches PostHog via a Youform webhook, not a page.
 - Brand masters: `src/assets/brand/pli-icon.png` (app icon, 512px, accent red with two overlapping ovals) and `pli-logo.png` (icon + "pli" wordmark). Favicons in `public/` (favicon.ico 16/32/48, icon-192/512, apple-touch-icon 180 on solid red) are generated from the icon.
 - When passing `class` to a child component, the child must spread `...rest` onto its root, or scoped styles won't reach it.
 
