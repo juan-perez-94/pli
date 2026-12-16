@@ -394,4 +394,25 @@ const steps: Step[] = [
       margin-top: var(--space-7);
     }
   }
+
+  /* Phones: the illustration and its dots come first, then the three steps, read top to bottom.
+     The steps don't follow the carousel here: all three stay at full strength. */
+  @media (max-width: 719px) {
+    .how {
+      grid-template-areas: 'intro' 'visual' 'controls' 'steps';
+    }
+    .how__controls {
+      margin-top: var(--space-5);
+    }
+    .how__steps {
+      margin-top: var(--space-8);
+    }
+    .step,
+    .step[aria-selected='true'] {
+      color: var(--color-ink);
+    }
+    .step .step__num {
+      color: var(--color-accent);
+    }
+  }
 </style>
