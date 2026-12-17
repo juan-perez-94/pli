@@ -1,0 +1,71 @@
+/**
+ * Do not edit directly, this file was auto-generated.
+ */
+
+:root {
+  --color-ink: #1b1917; /** All text, dark chips */
+  --color-ink-muted: rgb(27 25 23 / 0.6); /** Inactive steps, secondary headings */
+  --color-ink-subtle: rgb(27 25 23 / 0.5); /** Inactive carousel dots: 3.1:1 on control, 3.4:1 on paper (was 0.3, 1.9:1) */
+  --color-line: rgb(27 25 23 / 0.1); /** Dividers, light chips, bar border */
+  --color-accent: #c9052f; /** pli red: CTA, wordmark, labels */
+  --color-accent-hover: #a90427; /** Button hover */
+  --color-accent-pressed: #8f0321; /** Button pressed */
+  --color-accent-muted: rgb(201 5 47 / 0.6); /** Inactive step numbers (~3.2:1, below 4.5:1) */
+  --color-accent-faint: rgb(201 5 47 / 0.2); /** Decorative quote mark */
+  --color-paper: #ffffff; /** Page background */
+  --color-blush: #fff6f6; /** Reserve band, hero card fallback */
+  --color-letter: #fffafb; /** Letter cards */
+  --color-letter-edge: #ffeaea; /** Letter card border */
+  --color-control: #f6f6f6; /** Carousel controls */
+  --color-on-accent: #ffffff; /** Text and icons on accent */
+  --font-serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --text-display-xl: clamp(3rem, 5.556vw, 5rem); /** 80: hero headline, FAQs */
+  --text-display-l: clamp(2.5rem, 5vw, 4.5rem); /** 72: section headlines */
+  --text-display-m: clamp(2.25rem, 3.889vw, 3.5rem); /** 56: pull quote, reserve band */
+  --text-heading-l: clamp(1.75rem, 2.778vw, 2.5rem); /** 40: FAQ questions, letter titles */
+  --text-heading-m: clamp(1.75rem, 2.5vw, 2.25rem); /** 36: card and step titles */
+  --text-lede: clamp(1.375rem, 2.222vw, 2rem); /** 32: hero subhead (serif) */
+  --text-serif-body: 1.5rem; /** 24: serif paragraphs, captions */
+  --text-body-l: clamp(1.125rem, 1.389vw, 1.25rem); /** 20: main sans body */
+  --text-body: 1.125rem; /** 18: meta, chips, eyebrows */
+  --text-label: 1rem; /** 16: LETTER 001 */
+  --text-small: 0.875rem; /** 14 */
+  --text-button: clamp(1.25rem, 1.667vw, 1.5rem); /** 24 */
+  --leading-display-xl: 1.2;
+  --leading-display-l: 1.222; /** 88 */
+  --leading-display-m: 1.2; /** 66–68 */
+  --leading-heading-l: 1.4; /** 56 */
+  --leading-heading-m: 1.333; /** 48 */
+  --leading-lede: 1.375; /** 44 */
+  --leading-serif-body: 1.5; /** 36 */
+  --leading-body-l: 1.6; /** 32 */
+  --leading-body: 1.444; /** 26 */
+  --leading-label: 1.5;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --space-1: 0.25rem; /** 4 */
+  --space-2: 0.5rem; /** 8 */
+  --space-3: 0.75rem; /** 12 */
+  --space-4: 1rem; /** 16 */
+  --space-5: 1.5rem; /** 24 */
+  --space-6: 2rem; /** 32 */
+  --space-7: 2.5rem; /** 40 */
+  --space-8: 4rem; /** 64 */
+  --space-9: 6rem; /** 96 */
+  --section-gap: clamp(6rem, 20.8vw, 18.75rem); /** 300: vertical rhythm between page sections */
+  --section-gap-s: clamp(4rem, 11.1vw, 10rem); /** 160 */
+  --page-max: 90rem; /** 1440 frame */
+  --content-max: 77.5rem; /** 1240 content column */
+  --gutter: clamp(1.25rem, 6.944vw, 6.25rem); /** 100 at 1440, 20 on phones */
+  --radius-xs: 4px; /** Chips */
+  --radius-s: 8px; /** Buttons */
+  --radius-l: 24px; /** Cards, bands */
+  --radius-xl: 40px; /** Hero card */
+  --radius-pill: 999px;
+  --shadow-letter: 0 4px 4px rgb(159 1 1 / 0.1); /** Letter cards: the only shadow in page content */
+  --shadow-banner: 0 8px 24px rgb(27 25 23 / 0.08); /** Cookie consent banner, floating over the page */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --duration: 240ms;
+}
