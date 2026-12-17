@@ -1,6 +1,9 @@
 // @ts-check
 import { execSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
+import StyleDictionary from 'style-dictionary';
+import sdConfig from './style-dictionary.config.mjs';
 
 // Build facts sent with every PostHog event (environment, site_version).
 // Cloudflare Workers Builds sets WORKERS_CI, WORKERS_CI_BRANCH and WORKERS_CI_COMMIT_SHA;
@@ -19,10 +22,31 @@ const commit = (process.env.WORKERS_CI_COMMIT_SHA || git('rev-parse HEAD') || 'u
 process.env.PUBLIC_SITE_ENV = !onCloudflare ? 'development' : branch === 'main' ? 'production' : 'preview';
 process.env.PUBLIC_SITE_VERSION = commit;
 
+// In `npm run dev`, regenerate src/styles/tokens.css whenever src/tokens/tokens.json is saved,
+// so token edits show up live. (dev, build and check also run `npm run tokens` before starting.)
+/** @returns {import('vite').Plugin} */
+const tokensWatcher = () => ({
+  name: 'pli-tokens-watcher',
+  apply: 'serve',
+  configureServer(server) {
+    const tokensFile = fileURLToPath(new URL('./src/tokens/tokens.json', import.meta.url));
+    server.watcher.add(tokensFile);
+    server.watcher.on('change', async (file) => {
+      if (file !== tokensFile) return;
+      try {
+        await new StyleDictionary(sdConfig).buildAllPlatforms();
+      } catch (error) {
+        server.config.logger.error(`[tokens] ${error instanceof Error ? error.message : error}`);
+      }
+    });
+  },
+});
+
 // https://astro.build/config
 export default defineConfig({
   site: 'https://lovepli.com',
   vite: {
+    plugins: [tokensWatcher()],
     server: {
       // Same PostHog proxy as worker/index.js on Cloudflare, for `npm run dev`.
       proxy: {

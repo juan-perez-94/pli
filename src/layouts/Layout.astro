@@ -3,6 +3,7 @@ import PostHog from '../components/PostHog.astro';
 import ConsentBanner from '../components/ConsentBanner.astro';
 import '../styles/global.css';
 import { text } from '../lib/content';
+import tokens from '../tokens/tokens.json';
 
 interface Props {
   title?: string;
@@ -33,7 +34,7 @@ const ogImage = new URL('/og.jpg', Astro.site).href; // absolute URL: crawlers i
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content={tokens.color.paper.$value} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

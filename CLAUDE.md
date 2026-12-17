@@ -13,11 +13,13 @@ Marketing/acquisition landing for **pli**, a guided journal of letters for coupl
 - English first (Latin American Spanish later, using "ustedes").
 - Central metaphor: letters, writing, sealing. Narrator is a humble "we" from the creators.
 - Tone reference: Once (once.film). Visual direction: editorial, typographic, flat paper-like surfaces.
-- Designs live in Figma — match them faithfully (spacing, type, colors). Put tokens in `src/styles/global.css`.
+- Designs live in Figma — match them faithfully (spacing, type, colors). Tokens live in `src/tokens/tokens.json` (see Design system).
 
 ## Design system
 - Source frame: Figma `DWjtX9B3yCBVRaHIZkNVcu`, node `133:1634` (1440px desktop; no mobile frame — mobile layout is ours).
-- Figma has no variables yet; tokens in `src/styles/global.css` were read from layers. Fonts: Instrument Serif + Instrument Sans (Google Fonts).
+- **Single source of truth for tokens: `src/tokens/tokens.json`** (DTCG format). Style Dictionary (`style-dictionary.config.mjs`) generates `src/styles/tokens.css`, which `global.css` imports. Never edit `tokens.css` by hand, and never define a token in `global.css` or a component. `npm run tokens` regenerates it; dev/build/check run it first, and the dev server regenerates on save. `theme-color` and `/site.webmanifest` (`src/pages/site.webmanifest.ts`) also read `tokens.json`.
+- A token change also goes to the mirrors, which don't sync automatically: the Figma variables (collections Color, Spacing, Radius, Layout on the "pli DS" page) and the design system artifact (https://claude.ai/artifact/8XCNgEAJo82jzHeQct93LG). Ask Claude to re-sync both. Alpha variants (`ink-muted`, `accent-muted`…) are literal values, not derived: change them along with their base colour.
+- Fonts: Instrument Serif + Instrument Sans (Google Fonts).
 - Type roles are utility classes (`.t-display-xl` … `.t-label`); use them or the tokens, never raw px for color/type.
 - `src/components/ui/` — primitives (Button, Chip, MetaList, LetterCard, Logo, Pli wordmark).
 - `src/components/sections/` — one file per landing section, composed in `src/pages/index.astro`.
@@ -43,3 +45,4 @@ Marketing/acquisition landing for **pli**, a guided journal of letters for coupl
 - `npm run dev` — local server at http://localhost:4321
 - `npm run build` — static build to `dist/`
 - `npm run check` — type check
+- `npm run tokens` — regenerate `src/styles/tokens.css` from `src/tokens/tokens.json`
