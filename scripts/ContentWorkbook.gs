@@ -20,8 +20,6 @@ const CONTENT = {
   tab: 'Landing',
   history: 'History',
   facts: ['price', 'price_note', 'letter_1_date', 'letter_2_date', 'letter_3_date'],
-  // Sources the page links to: the phrase has to stay in the text.
-  keep: { 'moments.1.p2': 'The Gottman Institute', 'moments.2.p2': 'Psychological Science, 2014' },
   // Things to change elsewhere too.
   reminders: {
     'fact.price': 'Price: also change it in Stripe. This only changes the words.',
@@ -136,8 +134,11 @@ function findProblems_(rows, changes, live) {
     names.filter((n) => CONTENT.facts.indexOf(n) < 0).forEach((n) => bad(`{${n}} is not a shared fact.`));
     if (/[{}]/.test(r.next.replace(/\{[^{}]*\}/g, ''))) bad('a brace is missing its pair.');
     if (r.key.indexOf('fact.') === 0 && /[*{}]/.test(r.next)) bad('shared facts are plain text: no asterisks or braces.');
-    const keep = CONTENT.keep[r.key];
-    if (keep && r.next.indexOf(keep) < 0) bad(`keep the source "${keep}" in the text.`);
+    // Links: [text](https://…), same rule as rich() in src/lib/content.ts.
+    (r.next.match(/\[[^\[\]]*\]\([^)]*\)/g) || []).forEach((l) => {
+      if (!/^\[[^\[\]]+\]\(https:\/\/[^\s()]+\)$/.test(l)) bad(`the link ${l} needs text in [ ] and an address starting with https:// (no spaces).`);
+    });
+    if (/[[\]]/.test(r.next.replace(/\[[^\[\]]*\]\([^)]*\)/g, ''))) bad('a link is written wrong: use [text](https://…).');
   });
   return out;
 }

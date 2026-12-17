@@ -5,7 +5,7 @@
 // The timer holds while the pointer or keyboard focus is on the text, or the section is off screen.
 // Without JS both items are simply shown open.
 import quoteMark from '../../assets/figma/quote.svg';
-import { rich } from '../../lib/content';
+import { rich, SOURCES } from '../../lib/content';
 ---
 
 <section class="moments container" aria-label="Why it matters" data-moments data-ph-section="small_moments">
@@ -31,13 +31,7 @@ import { rich } from '../../lib/content';
           <div class="item__text t-body-l">
             <p set:html={rich('moments.1.p1')} />
             <p
-              set:html={rich('moments.1.p2', {
-                link: {
-                  phrase: 'The Gottman Institute',
-                  href: 'https://www.gottman.com/blog/turn-toward-instead-of-away/',
-                  source: 'gottman',
-                },
-              })}
+              set:html={rich('moments.1.p2', { sources: SOURCES })}
             />
             <p class="item__close" set:html={rich('moments.1.close')} />
           </div>
@@ -59,13 +53,7 @@ import { rich } from '../../lib/content';
           <div class="item__text t-body-l">
             <p set:html={rich('moments.2.p1')} />
             <p
-              set:html={rich('moments.2.p2', {
-                link: {
-                  phrase: 'Psychological Science, 2014',
-                  href: 'https://journals.sagepub.com/doi/10.1177/0956797614542274',
-                  source: 'psychological_science',
-                },
-              })}
+              set:html={rich('moments.2.p2', { sources: SOURCES })}
             />
             <p class="item__close" set:html={rich('moments.2.close')} />
           </div>
