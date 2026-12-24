@@ -21,6 +21,10 @@ import Logo from '../components/ui/Logo.astro';
 import { ONBOARDING_URL } from '../config';
 import { LETTER_DATES, PILOT, rich, text } from '../lib/content';
 
+// "Thank you. You're in." → "Thank you, María. You're in.": the Worker fills the empty span with the payer's
+// first name (worker/payer.js). Without a name, or if the Sheet's text stops saying "Thank you", it stays as written.
+const title = rich('welcome.title').replace('Thank you', 'Thank you<span class="ph-no-capture" data-payer-name></span>');
+
 const missingOnboarding = !ONBOARDING_URL;
 if (missingOnboarding) console.warn('[welcome] ONBOARDING_URL is empty in src/config.ts — the button has nowhere to go.');
 ---
@@ -38,7 +42,7 @@ if (missingOnboarding) console.warn('[welcome] ONBOARDING_URL is empty in src/co
         <Chip tone="ink">{PILOT.edition}</Chip>
         <Chip>{PILOT.season}</Chip>
       </div>
-      <h1 class="t-display-xl" set:html={rich('welcome.title')} />
+      <h1 class="t-display-xl" set:html={title} />
       <p class="t-lede" set:html={rich('welcome.lede')} />
     </div>
 
@@ -111,7 +115,7 @@ if (missingOnboarding) console.warn('[welcome] ONBOARDING_URL is empty in src/co
     const fallback = `couple_${coupleId}_payer`;
     button.dataset.phIdFallback = fallback;
     if (!url.searchParams.has('ph_id')) url.searchParams.set('ph_id', fallback);
-    // Through /start (worker/start.js), which adds the payer's first name and email from Stripe.
+    // Through /start (worker/payer.js), which adds the payer's first name and email from Stripe.
     // The Worker doesn't run in `npm run dev`, so there the form opens directly, without them.
     button.href = import.meta.env.DEV ? url.href : new URL(`/start${url.search}`, location.origin).href;
     button.dataset.phCoupleId = coupleId; // onboarding_started { role, couple_id }

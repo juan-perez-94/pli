@@ -1,9 +1,11 @@
-// /start: the button on /welcome goes through here on its way to the Youform onboarding.
-// For the payer it asks Stripe who paid and adds their first name and email to the form's
-// address, so they check their details instead of typing them again.
+// What we do with the payer's details, which come from Stripe:
+//   /welcome  the title says "Thank you, María." (first name only)
+//   /start    the button on /welcome goes through here on its way to the Youform onboarding, which opens
+//             with their first name and email filled in, so they check them instead of typing them again
 //
-// The details never reach our page: this only answers with a redirect. So PostHog can't record them.
-// If anything fails (no key, Stripe is slow, an old payment…) the form simply opens empty.
+// PostHog stores no names: the title hides the name from recordings (ph-no-capture), and /start only
+// answers with a redirect, so the email never reaches our page.
+// If anything fails (no key, Stripe is slow, an old payment…) the title has no name and the form opens empty.
 //
 // Secrets (Cloudflare, never in this repo): STRIPE_KEY_LIVE and STRIPE_KEY_TEST, restricted keys
 // that can only read Checkout Sessions. The couple ID says which one to use.
@@ -16,6 +18,37 @@ const PREFILL = { name: 'first_name', email: 'email' };
 const STRIPE_TIMEOUT_MS = 2500;
 // The partner's link carries the same couple ID, so stop giving out the payer's details after a while.
 const PREFILL_HOURS = 72;
+
+/**
+ * /welcome with the payer's first name in the title: fills the empty [data-payer-name] of src/pages/welcome.astro.
+ * @param {Request} request
+ * @param {{ ASSETS: { fetch: (request: Request) => Promise<Response> }, STRIPE_KEY_LIVE?: string, STRIPE_KEY_TEST?: string }} env
+ */
+export async function welcome(request, env) {
+  const coupleId = new URL(request.url).searchParams.get('session_id');
+  if (!coupleId || request.method !== 'GET') return env.ASSETS.fetch(request);
+
+  // Always the full page, never "not modified": a stored copy could have no name, or someone else's.
+  const headers = new Headers(request.headers);
+  headers.delete('if-none-match');
+  headers.delete('if-modified-since');
+  const [page, name] = await Promise.all([
+    env.ASSETS.fetch(new Request(request, { headers })),
+    getPayer(coupleId, env).then((payer) => payer.name).catch((error) => {
+      console.warn('[welcome] no name in the title:', error instanceof Error ? error.message : 'unknown');
+      return '';
+    }),
+  ]);
+  // Only something that looks like a name, same rule as /join.
+  if (page.status !== 200 || !/^\p{L}[\p{L}\p{M}'’.-]{0,29}$/u.test(name)) return page;
+
+  const personal = new Response(page.body, page);
+  personal.headers.set('cache-control', 'private, no-store');
+  personal.headers.delete('etag');
+  return new HTMLRewriter()
+    .on('[data-payer-name]', { element: (el) => void el.setInnerContent(`, ${name}`) }) // escaped as text
+    .transform(personal);
+}
 
 /**
  * @param {URL} url

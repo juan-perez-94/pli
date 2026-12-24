@@ -1,12 +1,12 @@
 // Cloudflare Worker for lovepli.com.
-// Everything is the static Astro build (served by the ASSETS binding), except /start (start.js: opens the
-// onboarding form with the payer's details filled in) and /ingest/*, which is a reverse proxy to
+// Everything is the static Astro build (served by the ASSETS binding), except /welcome and /start
+// (payer.js: the payer's name in the title, and their details filled in the onboarding form) and /ingest/*, which is a reverse proxy to
 // PostHog's EU cloud. Analytics then goes to our own domain, so browsers'
 // tracking protection doesn't drop data from visitors who accepted cookies.
 // PostHog still only loads after consent (src/components/PostHog.astro).
-// Only /start and /ingest/* run this code (run_worker_first in wrangler.jsonc); other paths are served as files.
+// Only /welcome, /start and /ingest/* run this code (run_worker_first in wrangler.jsonc); other paths are served as files.
 
-import { start } from './start.js';
+import { start, welcome } from './payer.js';
 
 const API_HOST = 'eu.i.posthog.com';
 const ASSET_HOST = 'eu-assets.i.posthog.com';
@@ -20,6 +20,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/start') return start(url, env);
+    if (url.pathname === '/welcome/') return welcome(request, env); // /welcome redirects here
     if (url.pathname !== PREFIX && !url.pathname.startsWith(`${PREFIX}/`)) return env.ASSETS.fetch(request);
 
     const path = url.pathname.slice(PREFIX.length) || '/';
