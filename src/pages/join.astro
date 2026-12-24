@@ -1,11 +1,14 @@
 ---
 // Partner's page: the link the payer gets in their welcome email and shares with their partner.
-//   https://lovepli.com/join?couple=<couple_id>#from=<payer's first name>
+//   https://lovepli.com/join?couple=<couple_id>#from=<payer's first name>&to=<partner's first name>
 // couple_id is the payer's Stripe checkout session ID. Youform's webhook sends it to the pilot sheet,
 // whose script adds it to the link in the payer's email.
-// #from is optional: it turns "Your partner saved you a place" into "Nora saved you a place". It sits after
-// the # so it never reaches a server, and it's removed from the address before PostHog loads, because
-// PostHog stores no names. ph-no-capture hides it in session replays.
+// Both names come from the payer's onboarding answers and are optional:
+//   from  turns "Your partner saved you a place" into "Nora saved you a place"
+//   both  fill in "Your first name" and "Your partner's first name" in the form (NAME_PARAMS below)
+// They sit after the # so they never reach our server, and they're removed from the address before PostHog
+// loads, because PostHog stores no names. ph-no-capture hides the title's name in session replays, and the
+// button's link never holds them (PostHog records the links people click): they're added on the click.
 // The button opens the same Youform onboarding with couple_id, role=partner and ph_id (their
 // PostHog ID if they accepted cookies, otherwise couple_<couple_id>_partner). No Figma frame: built from /welcome's pieces. Kept out of search results.
 import Layout from '../layouts/Layout.astro';
@@ -34,12 +37,17 @@ const title = rich('join.title').replace('Your partner', '<span data-join-from>Y
       {/* Inline, so the name is there on first paint and gone from the address before PostHog starts. */}
       <script is:inline>
         (() => {
-          const name = (new URLSearchParams(location.hash.slice(1)).get('from') || '').trim();
+          const hash = new URLSearchParams(location.hash.slice(1));
           if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+          // Anyone can write a link, so only something that looks like a name is used.
+          const read = (key) => {
+            const name = (hash.get(key) || '').trim();
+            return /^\p{L}[\p{L}\p{M}'’. -]{0,29}$/u.test(name) ? name : '';
+          };
+          const names = (window.pliNames = { from: read('from'), to: read('to') }); // for the button's script
           const slot = document.querySelector('[data-join-from]');
-          // Anyone can write a link, so only something that looks like a name is shown.
-          if (!slot || !/^\p{L}[\p{L}\p{M}'’. -]{0,29}$/u.test(name)) return;
-          slot.textContent = name;
+          if (!slot || !names.from) return;
+          slot.textContent = names.from;
           slot.classList.add('ph-no-capture');
         })();
       </script>
@@ -72,6 +80,10 @@ const title = rich('join.title').replace('Your partner', '<span data-join-from>Y
 <script>
   import { getEnvironment } from '../lib/environment';
 
+  // Same names as "Auto fill via URL parameter" on the two questions in Youform.
+  const NAME_PARAMS = { to: 'first_name', from: 'partner_name' } as const;
+  const names = (window as Window & { pliNames?: { from: string; to: string } }).pliNames;
+
   const coupleId = new URLSearchParams(location.search).get('couple');
   const button = document.querySelector<HTMLAnchorElement>('[data-join]');
 
@@ -87,6 +99,16 @@ const title = rich('join.title').replace('Your partner', '<span data-join-from>Y
       if (!url.searchParams.has('ph_id')) url.searchParams.set('ph_id', fallback);
       button.href = url.href;
       button.dataset.phCoupleId = coupleId; // onboarding_started { role, couple_id }
+
+      // The names go on at the click, never in the link. Opened in a new tab, the form has no names filled in.
+      button.addEventListener('click', (event) => {
+        if (!names || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const form = new URL(button.href); // read now: PostHog may have changed ph_id since
+        if (names.to) form.searchParams.set(NAME_PARAMS.to, names.to);
+        if (names.from) form.searchParams.set(NAME_PARAMS.from, names.from);
+        event.preventDefault();
+        location.assign(form.href);
+      });
 
       // Queued so it still counts if the partner accepts cookies on this page.
       document.dispatchEvent(
