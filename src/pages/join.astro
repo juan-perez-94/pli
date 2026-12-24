@@ -39,6 +39,8 @@ const title = rich('join.title').replace('Your partner', '<span data-join-from>Y
         (() => {
           const hash = new URLSearchParams(location.hash.slice(1));
           if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+          // The link opened again in a tab that already has this page: only the # changes, so start over.
+          addEventListener('hashchange', () => location.reload());
           // Anyone can write a link, so only something that looks like a name is used.
           const read = (key) => {
             const name = (hash.get(key) || '').trim();

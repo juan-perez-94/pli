@@ -43,6 +43,20 @@
   let sectionObserver: IntersectionObserver | undefined;
   const pending: Capture[] = []; // queued events, held in memory until consent
 
+  // The partner's link carries first names after the # (pages/join.astro). The page removes them from the
+  // address, but some events ($web_vitals) report the address the page was opened with. So drop everything
+  // after the # from any address in an event, wherever it is (some use the address as a key).
+  const withoutHash = (value: unknown): unknown => {
+    if (typeof value === 'string') return /^https?:\/\/[^#]*#/.test(value) ? value.split('#')[0] : value;
+    if (Array.isArray(value)) return value.map(withoutHash);
+    // Browser timing entries hold the address too: take what would be sent for them.
+    if (typeof (value as { toJSON?: unknown } | null)?.toJSON === 'function') return withoutHash((value as { toJSON(): unknown }).toJSON());
+    if (value && Object.getPrototypeOf(value) === Object.prototype) {
+      return Object.fromEntries(Object.entries(value).map(([k, v]) => [withoutHash(k), withoutHash(v)]));
+    }
+    return value;
+  };
+
   const isOn = () => started && !posthog.has_opted_out_capturing();
 
   const send = ({ event, props, once }: Capture) => {
@@ -106,8 +120,15 @@
         ui_host: 'https://eu.posthog.com', // links from the toolbar etc. still open PostHog itself
         defaults: '2025-05-24', // pageviews + pageleaves handled automatically
         person_profiles: 'identified_only',
-        // The partner's link carries a first name after the # (pages/join.astro). Session replay can log
-        // the address a page was opened with, so drop that part.
+        before_send: (event) => {
+          // Replay data ($snapshot) is large and has its own filter below.
+          if (!event || event.event === '$snapshot') return event;
+          event.properties = withoutHash(event.properties) as typeof event.properties;
+          if (event.$set) event.$set = withoutHash(event.$set) as typeof event.$set;
+          if (event.$set_once) event.$set_once = withoutHash(event.$set_once) as typeof event.$set_once;
+          return event;
+        },
+        // Session replay can log the address a page was opened with, names included.
         session_recording: {
           maskCapturedNetworkRequestFn: (request) => ({ ...request, name: request.name?.split('#')[0] }),
         },
