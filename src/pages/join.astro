@@ -93,6 +93,9 @@ const title = rich('join.title').replace('Your partner', '<span data-join-from>Y
       url.searchParams.set('couple_id', coupleId);
       url.searchParams.set('role', 'partner');
       url.searchParams.set('environment', getEnvironment()); // lets the Youform webhook event be filtered like the site's
+      // Youform keeps unfinished answers in the browser. If the payer opened the form on this same device,
+      // the partner would see the payer's details, so start these questions empty.
+      for (const param of [...Object.values(NAME_PARAMS), 'email']) url.searchParams.set(param, '');
       // Same as /welcome: an ID for this partner until they accept cookies.
       const fallback = `couple_${coupleId}_partner`;
       button.dataset.phIdFallback = fallback;
