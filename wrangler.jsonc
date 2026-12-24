@@ -1,5 +1,5 @@
 {
-  // Cloudflare Worker for lovepli.com: the static Astro build, plus a PostHog proxy at /ingest/*.
+  // Cloudflare Worker for lovepli.com: the static Astro build, plus /start and a PostHog proxy at /ingest/*.
   // Workers Builds runs `npm run build`, then `npx wrangler deploy` uploads ./dist and the Worker.
   "name": "pli",
   "main": "worker/index.js",
@@ -7,8 +7,8 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    // Only the proxy runs code; every other request is served straight from ./dist.
-    "run_worker_first": ["/ingest/*"]
+    // Only these run code; every other request is served straight from ./dist.
+    "run_worker_first": ["/ingest/*", "/start"]
   },
   // Lets other branches get their own preview address (`npx wrangler preview`). No separate settings needed.
   "previews": {}

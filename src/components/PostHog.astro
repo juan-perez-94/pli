@@ -177,7 +177,8 @@
       }
       // Links that leave the site (Stripe, Youform) unload the page at once: send the event now,
       // by beacon, instead of waiting for PostHog's next batch, which would be lost.
-      const leaving = el instanceof HTMLAnchorElement && el.origin !== location.origin;
+      // /start is ours, but it redirects to Youform.
+      const leaving = el instanceof HTMLAnchorElement && (el.origin !== location.origin || el.pathname === '/start');
       posthog.capture(el.dataset.phEvent!, props, leaving ? { send_instantly: true, transport: 'sendBeacon' } : undefined);
       if (el.dataset.phEvent === 'pilot_cta_clicked') {
         posthog.logger.info('pilot checkout cta clicked', { location: props.location ?? 'unknown' });

@@ -111,7 +111,9 @@ if (missingOnboarding) console.warn('[welcome] ONBOARDING_URL is empty in src/co
     const fallback = `couple_${coupleId}_payer`;
     button.dataset.phIdFallback = fallback;
     if (!url.searchParams.has('ph_id')) url.searchParams.set('ph_id', fallback);
-    button.href = url.href;
+    // Through /start (worker/start.js), which adds the payer's first name and email from Stripe.
+    // The Worker doesn't run in `npm run dev`, so there the form opens directly, without them.
+    button.href = import.meta.env.DEV ? url.href : new URL(`/start${url.search}`, location.origin).href;
     button.dataset.phCoupleId = coupleId; // onboarding_started { role, couple_id }
   }
 
